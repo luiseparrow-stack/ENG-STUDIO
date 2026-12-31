@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EngStudio — Môi trường rèn luyện tiếng Anh toàn diện</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F5F2;
+      --surface: #FFFFFF;
+      --surface-alt: #EDF0EB;
+      --border: #D8DDD6;
+      --border-strong: #BCC5BA;
+      --text: #1F2924;
+      --text-muted: #526059;
+      --text-subtle: #68756E;
+      --primary: #2D5A4C;
+      --primary-hover: #23473C;
+      --primary-soft: #E3ECE8;
+      --secondary: #3B596F;
+      --secondary-soft: #E5ECF1;
+      --accent: #A96843;
+      --accent-soft: #F5EAE2;
+      --success: #2C6E49;
+      --success-soft: #E2F1E7;
+      --danger: #9B3B3B;
+      --danger-soft: #F7E6E6;
+      --warning: #8A621A;
+      --warning-soft: #F8F0DC;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(31, 41, 36, 0.05);
+      --shadow-md: 0 4px 14px rgba(31, 41, 36, 0.07);
+      --font-sans: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sidebar-w: 248px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      max-width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.22s ease;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-list {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 14px;
+      text-align: left;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .nav-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      border-color: rgba(45, 90, 76, 0.18);
+    }
+    .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .goal-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .progress-track {
+      height: 8px;
+      background: #DCE2DA;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .streak-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .icon-btn:hover { background: var(--surface-alt); }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 24, 0.42);
+      z-index: 35;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .page-desc {
+      margin: 4px 0 0;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-tight { padding: 14px 16px; }
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .mb-12 { margin-bottom: 12px; }
+    .mb-16 { margin-bottom: 16px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--secondary-soft);
+      border-color: rgba(59, 89, 111, 0.25);
+      color: var(--secondary);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #D7E3EC; }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(155, 59, 59, 0.25);
+      color: var(--danger);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 13px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Chips & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .pill-secondary { background: var(--secondary-soft); color: var(--secondary); border-color: transparent; }
+    .pill-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .pill-success { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .pill-warning { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: all 0.14s;
+    }
+    .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14.5px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(45, 90, 76, 0.12);
+    }
+    .textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+    /* Views */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dashboard specific */
+    .stat-num {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .wotd-box {
+      background: linear-gradient(135deg, #E8EFEA 0%, #F1F3EE 100%);
+      border: 1px solid #CFD9D1;
+    }
+    .wotd-word {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .mono { font-family: var(--font-mono); }
+
+    .quick-card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+    }
+    .quick-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    /* Quiz styles */
+    .quiz-option {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      text-align: left;
+      font-size: 15px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .quiz-option.selected {
+      border-color: var(--secondary);
+      background: var(--secondary-soft);
+    }
+    .quiz-option.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #19422C;
+    }
+    .quiz-option.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: #6E2323;
+    }
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .quiz-option.correct .opt-key { background: var(--success); border-color: var(--success); color: #fff; }
+    .quiz-option.wrong .opt-key { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .quiz-option.selected .opt-key { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+
+    .explanation-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .passage-box {
+      background: #F8F9F7;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    /* Flashcard 3D */
+    .flashcard-stage {
+      perspective: 1000px;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+      background: #FBFCFA;
+      justify-content: space-between;
+    }
+    .fc-word {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .fc-ipa {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Writing Studio */
+    .writing-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .metric-box strong {
+      display: block;
+      font-size: 18px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-box span { font-size: 11.5px; color: var(--text-muted); }
+
+    .phrase-chip {
+      display: inline-block;
+      padding: 4px 9px;
+      margin: 0 5px 6px 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      color: var(--secondary);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .phrase-chip:hover { background: var(--secondary-soft); border-color: var(--secondary); }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 6px 0;
+      font-size: 13.5px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Dictation Diff */
+    .diff-output {
+      line-height: 2;
+      font-size: 15.5px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .tok-ok { background: var(--success-soft); color: var(--success); padding: 2px 5px; border-radius: 4px; margin-right: 4px; }
+    .tok-miss { background: var(--danger-soft); color: var(--danger); padding: 2px 5px; border-radius: 4px; margin-right: 4px; text-decoration: line-through; }
+    .tok-extra { background: var(--warning-soft); color: var(--warning); padding: 2px 5px; border-radius: 4px; margin-right: 4px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 24, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+
+    .toast-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* Bar chart mini */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 48px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .bar-val {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .writing-layout { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+      .topbar { display: flex; }
+      .container { padding: 16px 14px 40px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .page-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="brand">
+        <div class="brand-mark">E+</div>
+        <div>
+          <div class="brand-title">EngStudio</div>
+          <div class="brand-sub">Môi trường rèn luyện tiếng Anh</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-btn" data-view="quiz" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Luyện đề & Trắc nghiệm</span>
+        </button>
+        <button class="nav-btn" data-view="vocab" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          <span>Từ vựng & Flashcards</span>
+          <span class="nav-badge" id="nav-due-badge">0</span>
+        </button>
+        <button class="nav-btn" data-view="writing" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Xưởng viết (Tả & Kể)</span>
+        </button>
+        <button class="nav-btn" data-view="listening" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span>Nghe & Shadowing</span>
+        </button>
+        <button class="nav-btn" data-view="reference" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Kho tra cứu ngữ pháp</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="goal-label">
+          <span>Mục tiêu hôm nay</span>
+          <span id="sidebar-xp-text">0 / 50 XP</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="sidebar-xp-bar" style="width:0%"></div>
+        </div>
+        <div class="streak-row">
+          <span id="sidebar-streak">Chuỗi: 0 ngày</span>
+          <button class="btn btn-sm" id="btn-open-settings" type="button" style="padding:3px 8px;font-size:12px;">Cài đặt</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="icon-btn" id="btn-menu" type="button" aria-label="Mở menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <strong>EngStudio</strong>
+        </div>
+        <span class="pill pill-primary" id="topbar-xp">0 XP</span>
+      </header>
+
+      <main class="container">
+        <!-- 1. DASHBOARD -->
+        <section class="view-panel active" id="view-dashboard">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Tổng quan học tập</h1>
+              <p class="page-desc">Luyện đều đủ 4 trụ cột: Ngữ pháp, Từ vựng, Viết (Tả &amp; Kể) và Nghe – Nói mỗi ngày.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary" data-jump="quiz" type="button">Làm đề nhanh (5 câu)</button>
+              <button class="btn" data-jump="vocab" type="button">Ôn thẻ từ vựng</button>
+            </div>
+          </div>
+
+          <div class="grid grid-4">
+            <div class="card card-tight">
+              <div class="stat-num" id="stat-xp">0</div>
+              <div class="stat-label">Điểm kinh nghiệm hôm nay</div>
+            </div>
+            <div class="card card-tight">
+              <div class="stat-num" id="stat-answered">0</div>
+              <div class="stat-label">Câu trắc nghiệm đã làm</div>
+            </div>
+            <div class="card card-tight">
+              <div class="stat-num" id="stat-accuracy">—</div>
+              <div class="stat-label">Tỉ lệ chính xác</div>
+            </div>
+            <div class="card card-tight">
+              <div class="stat-num" id="stat-mastered">0</div>
+              <div class="stat-label">Từ vựng đã thuộc</div>
+            </div>
+          </div>
+
+          <div class="grid grid-2 mt-16">
+            <div class="card wotd-box">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                <div>
+                  <span class="pill pill-primary mb-12">Từ vựng hôm nay</span>
+                  <div class="wotd-word" id="wotd-word">vivid</div>
+                  <div class="mono" style="font-size:13px;color:var(--text-muted);" id="wotd-meta">/ˈvɪv.ɪd/ · adj</div>
+                </div>
+                <button class="btn btn-sm" id="btn-wotd-speak" type="button" title="Nghe phát âm">Nghe</button>
+              </div>
+              <p style="margin:10px 0 6px;font-size:14.5px;" id="wotd-meaning">Sống động, rõ nét (thường dùng khi miêu tả ký ức, hình ảnh).</p>
+              <p style="margin:0;font-size:13.5px;color:var(--text-muted);font-style:italic;" id="wotd-example"></p>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Độ chính xác theo kỹ năng</h2>
+              <div id="skill-bars"></div>
+              <p style="margin:8px 0 0;font-size:12.5px;color:var(--text-muted);">Số liệu tự động cập nhật sau mỗi bài luyện đề và chép chính tả.</p>
+            </div>
+          </div>
+
+          <h2 style="font-size:16px;margin:22px 0 12px;">Bắt đầu nhanh</h2>
+          <div class="grid grid-3">
+            <button class="card quick-card" data-jump="quiz" type="button">
+              <span class="pill pill-primary" style="width:fit-content;">Ngữ pháp &amp; Đọc hiểu</span>
+              <strong>Luyện đề có giải thích song ngữ</strong>
+              <span style="font-size:13.5px;color:var(--text-muted);">Chấm điểm tức thì, đếm ngược tuỳ chọn, hỗ trợ tự thêm câu hỏi mới.</span>
+            </button>
+            <button class="card quick-card" data-jump="writing" type="button">
+              <span class="pill pill-secondary" style="width:fit-content;">Writing Studio</span>
+              <strong>Xưởng viết Tả &amp; Kể</strong>
+              <span style="font-size:13.5px;color:var(--text-muted);">Dàn ý gợi ý, kho từ giác quan, đếm từ &amp; phát hiện từ nối tự động.</span>
+            </button>
+            <button class="card quick-card" data-jump="listening" type="button">
+              <span class="pill pill-accent" style="width:fit-content;">Web Speech API</span>
+              <strong>Nghe chép chính tả &amp; Shadowing</strong>
+              <span style="font-size:13.5px;color:var(--text-muted);">Chỉnh tốc độ đọc 0.75x–1.1x, so lỗi từng từ trực quan.</span>
+            </button>
+          </div>
+
+          <div class="card mt-16">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h2 class="card-title" style="margin:0;">Lịch sử luyện tập gần đây</h2>
+              <button class="btn btn-sm" id="btn-clear-history" type="button">Xoá lịch sử</button>
+            </div>
+            <div id="recent-history"></div>
+          </div>
+        </section>
+
+        <!-- 2. QUIZ STUDIO -->
+        <section class="view-panel" id="view-quiz">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Luyện đề &amp; Trắc nghiệm</h1>
+              <p class="page-desc">Tạo bài kiểm tra theo chủ đề, độ khó và chế độ chấm điểm. Phím tắt: 1–4 chọn đáp án, Enter sang câu tiếp.</p>
+            </div>
+            <button class="btn" id="btn-open-add-q" type="button">+ Thêm câu hỏi riêng</button>
+          </div>
+
+          <div class="card" id="quiz-setup">
+            <div class="grid grid-3">
+              <div class="field">
+                <label for="quiz-cat">Chủ đề</label>
+                <select id="quiz-cat" class="select">
+                  <option value="all">Tất cả chủ đề</option>
+                  <option value="grammar">Ngữ pháp (Thì, Mệnh đề, Từ loại)</option>
+                  <option value="vocab">Từ vựng &amp; Collocations</option>
+                  <option value="structure">Cấu trúc câu &amp; Rút gọn</option>
+                  <option value="reading">Đọc hiểu (Reading)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="quiz-level">Độ khó</label>
+                <select id="quiz-level" class="select">
+                  <option value="all">Mọi cấp độ</option>
+                  <option value="A2-B1">Cơ bản (A2–B1)</option>
+                  <option value="B1-B2">Trung cấp (B1–B2)</option>
+                  <option value="B2-C1">Nâng cao (B2–C1)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="quiz-count">Số lượng câu</label>
+                <select id="quiz-count" class="select">
+                  <option value="5">5 câu (Nhanh)</option>
+                  <option value="10" selected>10 câu (Tiêu chuẩn)</option>
+                  <option value="15">15 câu (Chuyên sâu)</option>
+                  <option value="20">20 câu (Đề tổng hợp)</option>
+                  <option value="30">30 câu (Thử thách)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+              <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="radio" name="quiz-mode" value="instant" checked style="accent-color:var(--primary);" />
+                  <span>Luyện tập (xem giải thích ngay)</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="radio" name="quiz-mode" value="exam" style="accent-color:var(--primary);" />
+                  <span>Thi thử (nộp bài mới chấm)</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="quiz-timer-toggle" style="accent-color:var(--primary);" />
+                  <span>Giới hạn thời gian (45s/câu)</span>
+                </label>
+              </div>
+              <button class="btn btn-primary" id="btn-start-quiz" type="button">Bắt đầu làm bài</button>
+            </div>
+            <div style="margin-top:10px;font-size:12.5px;color:var(--text-muted);" id="quiz-pool-info"></div>
+          </div>
+
+          <!-- Active Quiz Stage -->
+          <div class="card mt-16" id="quiz-stage" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="pill pill-primary" id="q-progress">Câu 1 / 10</span>
+                <span class="pill" id="q-cat-badge">Grammar</span>
+                <span class="pill pill-secondary" id="q-level-badge">B1-B2</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="pill pill-warning mono" id="q-timer" style="display:none;">00:00</span>
+                <button class="btn btn-sm" id="btn-quit-quiz" type="button">Thoát bài</button>
+              </div>
+            </div>
+            <div class="progress-track mb-16"><div class="progress-fill" id="q-bar" style="width:10%"></div></div>
+
+            <div class="passage-box" id="q-passage" style="display:none;"></div>
+            <h3 style="margin:0 0 14px;font-size:17px;line-height:1.45;" id="q-prompt"></h3>
+            <div class="grid" style="gap:10px;" id="q-options"></div>
+
+            <div class="explanation-box mt-16" id="q-explanation" style="display:none;"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;">
+              <button class="btn" id="btn-prev-q" type="button">← Câu trước</button>
+              <div class="btn-group">
+                <button class="btn btn-secondary" id="btn-submit-exam" type="button" style="display:none;">Nộp bài ngay</button>
+                <button class="btn btn-primary" id="btn-next-q" type="button">Câu tiếp theo →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz Results -->
+          <div class="card mt-16" id="quiz-result" style="display:none;"></div>
+        </section>
+
+        <!-- 3. VOCABULARY & FLASHCARDS -->
+        <section class="view-panel" id="view-vocab">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Từ vựng &amp; Flashcards (SRS)</h1>
+              <p class="page-desc">Lật thẻ để xem nghĩa, nghe phát âm chuẩn và chấm mức độ nhớ để lên lịch ôn lặp lại ngắt quãng.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn" id="btn-toggle-vocab-list" type="button">Xem dạng bảng</button>
+              <button class="btn btn-primary" id="btn-open-add-word" type="button">+ Thêm từ mới</button>
+            </div>
+          </div>
+
+          <div class="card card-tight mb-16" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div class="btn-group" id="vocab-deck-filters">
+              <button class="chip-btn active" data-deck="all" type="button">Tất cả</button>
+              <button class="chip-btn" data-deck="due" type="button">Cần ôn hôm nay</button>
+              <button class="chip-btn" data-deck="descriptive" type="button">Tả &amp; Kể</button>
+              <button class="chip-btn" data-deck="academic" type="button">Học thuật / Thi cử</button>
+              <button class="chip-btn" data-deck="daily" type="button">Giao tiếp &amp; Idioms</button>
+              <button class="chip-btn" data-deck="phrasal" type="button">Phrasal Verbs</button>
+            </div>
+            <span class="pill" id="vocab-counter">0 thẻ</span>
+          </div>
+
+          <!-- Flashcard Mode -->
+          <div id="vocab-card-mode">
+            <div class="flashcard-stage">
+              <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Nhấn để lật thẻ từ vựng">
+                <div class="fc-face">
+                  <span class="pill pill-secondary" id="fc-deck-tag" style="margin-bottom:14px;">Tả &amp; Kể</span>
+                  <div class="fc-word" id="fc-word">serene</div>
+                  <div class="fc-ipa" id="fc-ipa">/səˈriːn/ · adjective</div>
+                  <div style="margin-top:16px;display:flex;gap:8px;">
+                    <button class="btn btn-sm" id="btn-fc-speak" type="button">Nghe 1.0x</button>
+                    <button class="btn btn-sm" id="btn-fc-slow" type="button">Chậm 0.75x</button>
+                  </div>
+                  <div style="font-size:12.5px;color:var(--text-subtle);margin-top:18px;">Nhấn vào thẻ (hoặc phím Space) để xem nghĩa</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <span class="pill pill-primary" id="fc-status-tag">Mới</span>
+                  <div>
+                    <div style="font-size:20px;font-weight:700;color:var(--text);" id="fc-meaning">Thanh bình, yên ả</div>
+                    <p style="margin:8px 0 0;font-size:14px;color:var(--text-muted);" id="fc-en-def"></p>
+                    <p style="margin:10px 0 0;font-size:14px;background:var(--surface-alt);padding:9px 12px;border-radius:8px;font-style:italic;" id="fc-example"></p>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-subtle);">Chọn mức độ nhớ của bạn bên dưới</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px;">
+              <button class="btn btn-danger" data-srs="0" type="button">Quên (ôn lại ngay)</button>
+              <button class="btn" style="border-color:var(--warning);color:var(--warning);" data-srs="1" type="button">Khó (1 ngày)</button>
+              <button class="btn btn-secondary" data-srs="3" type="button">Tốt (3 ngày)</button>
+              <button class="btn btn-primary" data-srs="7" type="button">Dễ (7 ngày)</button>
+            </div>
+          </div>
+
+          <!-- Table Mode -->
+          <div class="card" id="vocab-list-mode" style="display:none;">
+            <div class="mb-12">
+              <input class="input" id="vocab-search" type="search" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Từ / Cụm từ</th>
+                    <th>Phát âm</th>
+                    <th>Nghĩa tiếng Việt</th>
+                    <th>Chủ đề</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="vocab-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. WRITING STUDIO -->
+        <section class="view-panel" id="view-writing">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Xưởng viết — Tả &amp; Kể</h1>
+              <p class="page-desc">Luyện viết mạch lạc với khung dàn ý, kho từ giác quan, phân tích từ nối và lưu bản nháp tự động.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn" id="btn-save-draft" type="button">Lưu bản nháp</button>
+              <button class="btn btn-primary" id="btn-check-writing" type="button">Phân tích bài viết</button>
+            </div>
+          </div>
+
+          <div class="card card-tight mb-16">
+            <div class="field">
+              <label for="writing-prompt-select">Chọn đề luyện viết</label>
+              <select id="writing-prompt-select" class="select"></select>
+            </div>
+            <div id="writing-prompt-detail" style="margin-top:10px;padding:10px 12px;background:var(--surface-alt);border-radius:8px;font-size:14px;"></div>
+          </div>
+
+          <div class="writing-layout">
+            <div class="card">
+              <div class="metric-strip mb-12">
+                <div class="metric-box"><strong id="w-words">0</strong><span>Số từ</span></div>
+                <div class="metric-box"><strong id="w-sents">0</strong><span>Số câu</span></div>
+                <div class="metric-box"><strong id="w-avg">0</strong><span>Từ / câu (TB)</span></div>
+                <div class="metric-box"><strong id="w-trans">0</strong><span>Từ nối</span></div>
+              </div>
+              <textarea id="writing-editor" class="textarea" style="min-height:290px;" placeholder="Start writing your paragraph here... Use vivid sensory details and clear transitions."></textarea>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+                <span style="font-size:12.5px;color:var(--text-muted);" id="w-save-status">Chưa lưu bản nháp</span>
+                <div class="btn-group">
+                  <button class="btn btn-sm" id="btn-toggle-model" type="button">Xem đoạn văn mẫu</button>
+                  <button class="btn btn-sm" id="btn-copy-draft" type="button">Sao chép</button>
+                  <button class="btn btn-sm btn-danger" id="btn-clear-draft" type="button">Xoá nội dung</button>
+                </div>
+              </div>
+              <div id="writing-feedback" class="explanation-box mt-12" style="display:none;"></div>
+              <div id="writing-model-box" class="passage-box mt-12" style="display:none;"></div>
+            </div>
+
+            <div class="grid" style="gap:14px;">
+              <div class="card card-tight">
+                <h3 class="card-title">Kho cụm từ gợi ý (chạm để chèn)</h3>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Từ nối mạch lạc</div>
+                <div id="phrase-transitions"></div>
+                <div style="font-size:12px;color:var(--text-muted);margin:8px 0 6px;">Tính từ / Cụm từ miêu tả sinh động</div>
+                <div id="phrase-sensory"></div>
+              </div>
+              <div class="card card-tight">
+                <h3 class="card-title">Checklist tự chấm trước khi nộp</h3>
+                <div id="writing-checklist"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. LISTENING & SHADOWING -->
+        <section class="view-panel" id="view-listening">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Nghe chép chính tả &amp; Shadowing</h1>
+              <p class="page-desc">Sử dụng giọng đọc tổng hợp của trình duyệt (hoạt động ngay cả khi offline, không cần tải file audio).</p>
+            </div>
+            <div class="btn-group">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text-muted);">
+                Tốc độ:
+                <select id="tts-rate" class="select" style="width:auto;padding:5px 8px;">
+                  <option value="0.75">0.75x (Chậm)</option>
+                  <option value="0.9">0.9x</option>
+                  <option value="1" selected>1.0x (Chuẩn)</option>
+                  <option value="1.15">1.15x (Nhanh)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="card card-tight mb-16">
+            <div class="btn-group" id="listen-tabs">
+              <button class="chip-btn active" data-ltab="dictation" type="button">Chép chính tả (Dictation)</button>
+              <button class="chip-btn" data-ltab="shadowing" type="button">Luyện nói đuổi (Shadowing)</button>
+            </div>
+          </div>
+
+          <!-- Dictation -->
+          <div id="ltab-dictation" class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <div>
+                <span class="pill pill-primary" id="dict-badge">Bài 1 / 6</span>
+                <span class="pill ml-8" id="dict-level">A2-B1</span>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-sm" id="btn-dict-prev" type="button">← Trước</button>
+                <button class="btn btn-sm" id="btn-dict-next" type="button">Sau →</button>
+              </div>
+            </div>
+            <p style="margin:0 0 12px;font-size:14px;color:var(--text-muted);" id="dict-hint"></p>
+            <div class="btn-group mb-12">
+              <button class="btn btn-primary" id="btn-dict-play" type="button">▶ Nghe câu mẫu</button>
+              <button class="btn" id="btn-dict-slow" type="button">Nghe chậm (0.7x)</button>
+              <button class="btn" id="btn-dict-reveal" type="button">Hiện đáp án</button>
+            </div>
+            <textarea id="dict-input" class="textarea" style="min-height:92px;" placeholder="Gõ lại chính xác những gì bạn nghe được bằng tiếng Anh..."></textarea>
+            <div class="btn-group mt-12">
+              <button class="btn btn-primary" id="btn-dict-check" type="button">Kiểm tra lỗi từng từ</button>
+              <button class="btn" id="btn-dict-clear" type="button">Làm lại</button>
+            </div>
+            <div id="dict-result" class="mt-16" style="display:none;"></div>
+          </div>
+
+          <!-- Shadowing -->
+          <div id="ltab-shadowing" class="card" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <h3 style="margin:0;font-size:16px;" id="shadow-title">Đoạn hội thoại mẫu</h3>
+              <select id="shadow-select" class="select" style="width:auto;min-width:220px;"></select>
+            </div>
+            <div id="shadow-lines" class="grid" style="gap:10px;"></div>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+              <button class="btn btn-secondary" id="btn-shadow-all" type="button">▶ Nghe cả đoạn</button>
+              <button class="btn" id="btn-shadow-hide" type="button">Ẩn/Hiện bản dịch VI</button>
+              <button class="btn btn-primary" id="btn-shadow-mic" type="button">Kiểm tra đọc bằng Mic</button>
+              <span style="font-size:12.5px;color:var(--text-muted);" id="shadow-mic-status"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. GRAMMAR REFERENCE -->
+        <section class="view-panel" id="view-reference">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Kho tra cứu ngữ pháp nhanh</h1>
+              <p class="page-desc">Tổng hợp 16 thì (12 chính + 4 tương lai trong quá khứ), từ loại, cặp dễ nhầm, động từ bất quy tắc và mẫu câu nâng cao.</p>
+            </div>
+            <input class="input" id="ref-search" type="search" placeholder="Tìm thì, dấu hiệu, cấu trúc..." style="max-width:280px;" />
+          </div>
+
+          <div class="card card-tight mb-16">
+            <div class="btn-group" id="ref-tabs">
+              <button class="chip-btn active" data-rtab="tenses" type="button">12 Thì cốt lõi</button>
+              <button class="chip-btn" data-rtab="pos" type="button">Từ loại &amp; Trật tự câu</button>
+              <button class="chip-btn" data-rtab="contractions" type="button">Rút gọn &amp; Từ để hỏi</button>
+              <button class="chip-btn" data-rtab="irregular" type="button">Động từ bất quy tắc</button>
+              <button class="chip-btn" data-rtab="structures" type="button">Mẫu câu ăn điểm</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap" id="ref-content"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Question Modal -->
+  <div class="modal-backdrop" id="modal-add-q" role="dialog" aria-modal="true" aria-labelledby="modal-q-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-q-title">Thêm câu hỏi trắc nghiệm riêng</h3>
+        <button class="icon-btn" data-close-modal="modal-add-q" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="form-add-q" class="grid" style="gap:10px;">
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="field">
+            <label>Chủ đề</label>
+            <select id="aq-cat" class="select">
+              <option value="grammar">Ngữ pháp</option>
+              <option value="vocab">Từ vựng</option>
+              <option value="structure">Cấu trúc câu</option>
+              <option value="reading">Đọc hiểu</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Độ khó</label>
+            <select id="aq-level" class="select">
+              <option value="A2-B1">A2–B1</option>
+              <option value="B1-B2" selected>B1–B2</option>
+              <option value="B2-C1">B2–C1</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Nội dung câu hỏi</label>
+          <textarea id="aq-prompt" class="textarea" style="min-height:70px;" required placeholder="Ví dụ: She _____ in Ho Chi Minh City since 2021."></textarea>
+        </div>
+        <div class="grid grid-2" style="gap:8px;">
+          <input id="aq-opt-0" class="input" required placeholder="Đáp án A" />
+          <input id="aq-opt-1" class="input" required placeholder="Đáp án B" />
+          <input id="aq-opt-2" class="input" required placeholder="Đáp án C" />
+          <input id="aq-opt-3" class="input" required placeholder="Đáp án D" />
+        </div>
+        <div class="field">
+          <label>Đáp án đúng</label>
+          <select id="aq-correct" class="select">
+            <option value="0">A</option>
+            <option value="1">B</option>
+            <option value="2">C</option>
+            <option value="3">D</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Giải thích (song ngữ hoặc tiếng Việt)</label>
+          <input id="aq-exp" class="input" placeholder="Dùng hiện tại hoàn thành với 'since + mốc thời gian'." />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button class="btn" data-close-modal="modal-add-q" type="button">Huỷ</button>
+          <button class="btn btn-primary" type="submit">Lưu vào ngân hàng đề</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Word Modal -->
+  <div class="modal-backdrop" id="modal-add-word" role="dialog" aria-modal="true" aria-labelledby="modal-w-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-w-title">Thêm thẻ từ vựng mới</h3>
+        <button class="icon-btn" data-close-modal="modal-add-word" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="form-add-word" class="grid" style="gap:10px;">
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="field">
+            <label>Từ / Cụm từ</label>
+            <input id="aw-word" class="input" required placeholder="resilient" />
+          </div>
+          <div class="field">
+            <label>Phát âm / Loại từ</label>
+            <input id="aw-ipa" class="input" placeholder="/rɪˈzɪl.jənt/ · adj" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Chủ đề</label>
+          <select id="aw-deck" class="select">
+            <option value="descriptive">Tả &amp; Kể</option>
+            <option value="academic">Học thuật / Thi cử</option>
+            <option value="daily">Giao tiếp &amp; Idioms</option>
+            <option value="phrasal">Phrasal Verbs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nghĩa tiếng Việt</label>
+          <input id="aw-vi" class="input" required placeholder="Kiên cường, nhanh chóng hồi phục" />
+        </div>
+        <div class="field">
+          <label>Định nghĩa tiếng Anh (tuỳ chọn)</label>
+          <input id="aw-en" class="input" placeholder="Able to recover quickly from difficult conditions." />
+        </div>
+        <div class="field">
+          <label>Câu ví dụ</label>
+          <input id="aw-ex" class="input" placeholder="She remained resilient despite all the setbacks." />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button class="btn" data-close-modal="modal-add-word" type="button">Huỷ</button>
+          <button class="btn btn-primary" type="submit">Thêm thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="modal-s-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-s-title">Cài đặt &amp; Dữ liệu học tập</h3>
+        <button class="icon-btn" data-close-modal="modal-settings" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="grid" style="gap:14px;">
+        <div class="field">
+          <label for="set-daily-goal">Mục tiêu XP mỗi ngày</label>
+          <input id="set-daily-goal" class="input" type="number" min="10" max="500" step="10" value="50" />
+        </div>
+        <div style="padding:12px;background:var(--surface-alt);border-radius:8px;font-size:13.5px;color:var(--text-muted);">
+          Toàn bộ tiến độ, từ vựng tự thêm, câu hỏi riêng và bản nháp được lưu cục bộ trên trình duyệt của bạn. Bạn có thể xuất sao lưu dạng JSON để giữ lại.
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="btn-export-data" type="button">Xuất dữ liệu (JSON)</button>
+          <label class="btn" style="cursor:pointer;">
+            Nhập JSON
+            <input id="input-import-data" type="file" accept="application/json" style="display:none;" />
+          </label>
+          <button class="btn btn-danger" id="btn-reset-all" type="button">Đặt lại dữ liệu</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-primary" id="btn-save-settings" type="button">Lưu cài đặt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= STORAGE ================= */
+      const STORAGE_KEY = 'engstudio_state_v1';
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function safeLoad() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+      function safeSave(data) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      }
+
+      /* ================= SEED DATA ================= */
+      const SEED_QUESTIONS = [
+        // --- GRAMMAR (18) ---
+        { id: 'q1', cat: 'grammar', level: 'A2-B1', prompt: 'By the time we arrived at the station, the last train _____.', options: ['has already left', 'already left', 'had already left', 'was leaving'], answer: 2, exp: 'Dùng quá khứ hoàn thành (had + V3) cho hành động xảy ra trước một mốc/hành động khác trong quá khứ ("arrived").' },
+        { id: 'q2', cat: 'grammar', level: 'A2-B1', prompt: 'She has been working at this design studio _____ 2022.', options: ['for', 'since', 'during', 'from'], answer: 1, exp: '"since" + mốc thời gian cụ thể (2022). "for" dùng với khoảng thời gian (e.g., for three years).' },
+        { id: 'q3', cat: 'grammar', level: 'B1-B2', prompt: 'If he _____ more carefully, he wouldn’t have made those spelling errors.', options: ['proofread', 'had proofread', 'would proofread', 'has proofread'], answer: 1, exp: 'Câu điều kiện loại 3 (trái với quá khứ): If + S + had + V3, S + would have + V3.' },
+        { id: 'q4', cat: 'grammar', level: 'B1-B2', prompt: 'The report _____ by the senior analyst before the meeting started.', options: ['is reviewed', 'has reviewed', 'had been reviewed', 'reviews'], answer: 2, exp: 'Bị động quá khứ hoàn thành (had been + V3) vì việc rà soát hoàn tất trước khi cuộc họp bắt đầu.' },
+        { id: 'q5', cat: 'grammar', level: 'B2-C1', prompt: 'Rarely _____ such a clear and concise explanation of a complex topic.', options: ['I have read', 'have I read', 'I read', 'did I readed'], answer: 1, exp: 'Đảo ngữ với trạng từ phủ định đầu câu ("Rarely"): trợ động từ ("have") đứng trước chủ ngữ ("I").' },
+        { id: 'q6', cat: 'grammar', level: 'A2-B1', prompt: 'Neither the manager nor the employees _____ happy with the sudden change.', options: ['is', 'was', 'are', 'has been'], answer: 2, exp: 'Với "Neither A nor B", động từ chia theo chủ ngữ gần nhất ("employees" → số nhiều → "are").' },
+        { id: 'q7', cat: 'grammar', level: 'B1-B2', prompt: 'He suggested _____ early to avoid the morning rush hour traffic.', options: ['to leave', 'leaving', 'leave', 'left'], answer: 1, exp: 'Cấu trúc: suggest + V-ing (gợi ý làm gì), không dùng to-V.' },
+        { id: 'q8', cat: 'grammar', level: 'B2-C1', prompt: 'The novel, _____ won three national awards, is being adapted into a film.', options: ['that', 'what', 'which', 'whose'], answer: 2, exp: 'Mệnh đề quan hệ không xác định (có dấu phẩy) không dùng "that"; thay cho vật dùng "which".' },
+        { id: 'q22', cat: 'grammar', level: 'A2-B1', prompt: 'Listen! Someone _____ the piano in the room upstairs.', options: ['plays', 'is playing', 'played', 'has played'], answer: 1, exp: 'Dấu hiệu "Listen!" chỉ hành động đang diễn ra tại thời điểm nói → hiện tại tiếp diễn.' },
+        { id: 'q23', cat: 'grammar', level: 'A2-B1', prompt: 'When I was a child, I _____ spend every summer at my grandparents’ farm.', options: ['used to', 'am used to', 'get used to', 'use to'], answer: 0, exp: '"used to + V" diễn tả thói quen trong quá khứ nay không còn nữa.' },
+        { id: 'q24', cat: 'grammar', level: 'B1-B2', prompt: 'By next June, Linh _____ her undergraduate degree in computer science.', options: ['finishes', 'will finish', 'will have finished', 'is finishing'], answer: 2, exp: '"By + mốc tương lai" là dấu hiệu của tương lai hoàn thành (will have + V3).' },
+        { id: 'q25', cat: 'grammar', level: 'B1-B2', prompt: 'I wish I _____ more attention during yesterday’s grammar workshop.', options: ['paid', 'had paid', 'would pay', 'pay'], answer: 1, exp: 'Điều ước trái ngược quá khứ ("yesterday"): S + wish + S + had + V3.' },
+        { id: 'q26', cat: 'grammar', level: 'B1-B2', prompt: 'The students stopped _____ when the teacher walked into the classroom.', options: ['to talk', 'talking', 'talk', 'talked'], answer: 1, exp: 'stop + V-ing = dừng hẳn việc đang làm (stop + to V = dừng lại để làm việc khác).' },
+        { id: 'q27', cat: 'grammar', level: 'B2-C1', prompt: 'Had I known about the deadline change, I _____ the draft earlier.', options: ['would submit', 'will submit', 'would have submitted', 'submitted'], answer: 2, exp: 'Đảo ngữ câu điều kiện loại 3: Had + S + V3, S + would have + V3.' },
+        { id: 'q28', cat: 'grammar', level: 'B2-C1', prompt: 'It is essential that every applicant _____ the form before Friday.', options: ['submits', 'submit', 'submitted', 'is submitting'], answer: 1, exp: 'Thể giả định (subjunctive) sau "It is essential that...": dùng động từ nguyên mẫu không "to".' },
+        { id: 'q29', cat: 'grammar', level: 'A2-B1', prompt: 'You _____ forget to back up your notes before resetting the app.', options: ['mustn’t', 'don’t have to', 'needn’t', 'couldn’t'], answer: 0, exp: '"mustn’t" = tuyệt đối không được (cảnh báo/cấm đoán mạnh).' },
+        { id: 'q30', cat: 'grammar', level: 'B1-B2', prompt: 'She asked me where I _____ the afternoon before.', options: ['went', 'have gone', 'had gone', 'go'], answer: 2, exp: 'Câu tường thuật lùi thì từ quá khứ đơn → quá khứ hoàn thành ("had gone").' },
+        { id: 'q31', cat: 'grammar', level: 'B2-C1', prompt: 'The project failed, _____ the team had invested months of careful planning.', options: ['even though', 'despite', 'in spite of', 'because of'], answer: 0, exp: '"even though" + mệnh đề (S + V); "despite/in spite of" + danh từ / V-ing.' },
+
+        // --- VOCABULARY & COLLOCATIONS (16) ---
+        { id: 'q9', cat: 'vocab', level: 'A2-B1', prompt: 'The old town looks especially _____ at dusk when all the lanterns light up.', options: ['vivid', 'bored', 'loud', 'heavy'], answer: 0, exp: '"vivid" = sống động, rực rỡ, rất hợp để miêu tả ánh sáng và khung cảnh.' },
+        { id: 'q10', cat: 'vocab', level: 'B1-B2', prompt: 'Please _____ a close eye on your pronunciation when practicing shadowing.', options: ['do', 'keep', 'make', 'take'], answer: 1, exp: 'Collocation chuẩn: "keep a close eye on sth" (để ý kỹ vào điều gì).' },
+        { id: 'q11', cat: 'vocab', level: 'B1-B2', prompt: 'Despite facing several setbacks, she remained _____ and finished the course.', options: ['fragile', 'resilient', 'hesitant', 'vague'], answer: 1, exp: '"resilient" = kiên cường, bền bỉ, nhanh hồi phục sau khó khăn.' },
+        { id: 'q12', cat: 'vocab', level: 'B2-C1', prompt: 'The speaker gave a _____ summary that captured every essential point in two minutes.', options: ['verbose', 'concise', 'redundant', 'awkward'], answer: 1, exp: '"concise" = súc tích, ngắn gọn nhưng đủ ý (trái nghĩa "verbose" = dài dòng).' },
+        { id: 'q13', cat: 'vocab', level: 'A2-B1', prompt: 'He decided to _____ up jogging to improve his stamina.', options: ['take', 'give', 'put', 'turn'], answer: 0, exp: 'Phrasal verb: "take up" + sở thích/môn thể thao = bắt đầu theo đuổi.' },
+        { id: 'q14', cat: 'vocab', level: 'B1-B2', prompt: 'Her _____ description of the coastal village made readers feel as if they were there.', options: ['evocative', 'careless', 'generic', 'rigid'], answer: 0, exp: '"evocative" = gợi hình, gợi cảm xúc mạnh trong văn miêu tả.' },
+        { id: 'q32', cat: 'vocab', level: 'A2-B1', prompt: 'Before we start the interview, let’s tell a quick joke to _____ the ice.', options: ['melt', 'break', 'cut', 'drop'], answer: 1, exp: 'Idiom: "break the ice" = phá vỡ sự ngại ngùng ban đầu.' },
+        { id: 'q33', cat: 'vocab', level: 'A2-B1', prompt: 'I accidentally _____ across a great grammar website while researching essays.', options: ['came', 'went', 'walked', 'passed'], answer: 0, exp: 'Phrasal verb: "come across" = tình cờ bắt gặp ai/cái gì.' },
+        { id: 'q34', cat: 'vocab', level: 'B1-B2', prompt: 'Reading aloud every morning made a _____ difference to his fluency.', options: ['substantial', 'tiny', 'hollow', 'fragile'], answer: 0, exp: 'Collocation: "make a substantial difference" = tạo ra khác biệt đáng kể.' },
+        { id: 'q35', cat: 'vocab', level: 'B1-B2', prompt: 'Could you _____ out the key dates from the article for me?', options: ['figure', 'pick', 'turn', 'put'], answer: 1, exp: '"pick out" = chọn lọc, rút ra các chi tiết nổi bật.' },
+        { id: 'q36', cat: 'vocab', level: 'B1-B2', prompt: 'Interest rates tend to _____ sharply during periods of economic uncertainty.', options: ['fluctuate', 'solidify', 'vanish', 'whisper'], answer: 0, exp: '"fluctuate" = dao động, tăng giảm thất thường (rất hay dùng khi mô tả biểu đồ).' },
+        { id: 'q37', cat: 'vocab', level: 'B2-C1', prompt: 'The essay lacked logical flow; several paragraphs felt _____ rather than connected.', options: ['coherent', 'disjointed', 'seamless', 'lucid'], answer: 1, exp: '"disjointed" = rời rạc, thiếu liên kết (trái nghĩa với "coherent").' },
+        { id: 'q38', cat: 'vocab', level: 'B2-C1', prompt: 'To _____ up with rapid technological change, professionals must keep learning.', options: ['keep', 'hold', 'stay', 'catch'], answer: 0, exp: 'Phrasal verb: "keep up with" = theo kịp tốc độ phát triển/thay đổi.' },
+        { id: 'q39', cat: 'vocab', level: 'A2-B1', prompt: 'We need to _____ a decision about the presentation topic by tomorrow.', options: ['do', 'make', 'give', 'have'], answer: 1, exp: 'Collocation chuẩn: "make a decision" (đưa ra quyết định).' },
+        { id: 'q40', cat: 'vocab', level: 'B1-B2', prompt: 'His voice was barely _____ over the noise of the evening market.', options: ['audible', 'visible', 'edible', 'tangible'], answer: 0, exp: '"audible" = có thể nghe thấy được (gốc Latin "aud-" = âm thanh).' },
+        { id: 'q41', cat: 'vocab', level: 'B2-C1', prompt: 'She carefully _____ the opposing argument before presenting her own conclusion.', options: ['acknowledged', 'ignored', 'guessed', 'shouted'], answer: 0, exp: '"acknowledge" = thừa nhận, ghi nhận quan điểm đối lập một cách khách quan.' },
+
+        // --- STRUCTURE & SENTENCE BUILDING (14) ---
+        { id: 'q15', cat: 'structure', level: 'A2-B1', prompt: 'Which sentence is grammatically correct?', options: ['She don’t like rainy Mondays.', 'Doesn’t he know the address?', 'They wasn’t ready for the test.', 'I didn’t went to the library.'], answer: 1, exp: '"Doesn’t he know..." dùng trợ động từ đúng và động từ nguyên mẫu "know".' },
+        { id: 'q16', cat: 'structure', level: 'B1-B2', prompt: 'Choose the best contraction for: "It is important to check what they have written."', options: ['Its important / they’ve', 'It’s important / they’ve', 'It’s important / they’re', 'Its important / they’d'], answer: 1, exp: '"It’s" = It is (khác "Its" = sở hữu); "they’ve" = they have.' },
+        { id: 'q17', cat: 'structure', level: 'B1-B2', prompt: '_____ tired she felt, she still reviewed twenty flashcards before bed.', options: ['Although', 'Despite', 'However', 'Because'], answer: 2, exp: 'Cấu trúc: However + adj/adv + S + V = Dù ... đến đâu.' },
+        { id: 'q18', cat: 'structure', level: 'B2-C1', prompt: 'Which word order follows the standard adjective order in English?', options: ['a wooden round small table', 'a small round wooden table', 'a round wooden small table', 'a small wooden round table'], answer: 1, exp: 'Trật tự tính từ (OSASCOMP): Size (small) → Shape (round) → Material (wooden).' },
+        { id: 'q42', cat: 'structure', level: 'A2-B1', prompt: 'Choose the correctly punctuated sentence.', options: ['However I tried hard, I missed the bus.', 'Although I tried hard, I missed the bus.', 'Although I tried hard but I missed the bus.', 'Because I tried hard so I passed.'], answer: 1, exp: 'Trong tiếng Anh không dùng đồng thời "although... but" hoặc "because... so" trong một câu.' },
+        { id: 'q43', cat: 'structure', level: 'B1-B2', prompt: 'Not only _____ fluent in English, but she also writes compelling stories.', options: ['she is', 'is she', 'she was', 'does she'], answer: 1, exp: 'Đảo ngữ với "Not only... but also" khi đặt đầu câu: Not only + be/trợ động từ + S.' },
+        { id: 'q44', cat: 'structure', level: 'B1-B2', prompt: '_____ in the morning mist, the lake looked like a sheet of silver.', options: ['Shrouding', 'Shrouded', 'Shrouds', 'To shroud'], answer: 1, exp: 'Rút gọn mệnh đề trạng ngữ mang nghĩa bị động (được bao phủ bởi sương) → dùng V3/ed.' },
+        { id: 'q45', cat: 'structure', level: 'B2-C1', prompt: 'It was her calm tone _____ reassured the nervous audience.', options: ['who', 'which', 'that', 'where'], answer: 2, exp: 'Câu chẻ (Cleft sentence): It is/was + thành phần nhấn mạnh + that + ...' },
+        { id: 'q46', cat: 'structure', level: 'A2-B1', prompt: 'He walked _____ quietly that nobody noticed he had left the room.', options: ['such', 'so', 'too', 'very'], answer: 1, exp: 'Cấu trúc: so + adj/adv + that + mệnh đề (quá ... đến nỗi mà).' },
+        { id: 'q47', cat: 'structure', level: 'B1-B2', prompt: 'The book is _____ complex for beginners to read without a glossary.', options: ['so', 'such', 'too', 'enough'], answer: 2, exp: 'Cấu trúc: too + adj + (for sb) + to V = quá ... đến nỗi không thể.' },
+        { id: 'q48', cat: 'structure', level: 'B2-C1', prompt: 'No sooner _____ the door than the phone began to ring.', options: ['I had opened', 'had I opened', 'I opened', 'did I opened'], answer: 1, exp: 'Đảo ngữ: No sooner + had + S + V3 + than + S + V2 (vừa mới... thì...).' },
+        { id: 'q49', cat: 'structure', level: 'B1-B2', prompt: 'Choose the best parallel structure:', options: ['She likes reading, jogging, and to paint.', 'She likes reading, jogging, and painting.', 'She likes to read, jogging, and painting.', 'She likes read, jog, and paint.'], answer: 1, exp: 'Cấu trúc song song (Parallelism): các mục liệt kê cùng dạng V-ing.' },
+        { id: 'q50', cat: 'structure', level: 'A2-B1', prompt: 'Whose laptop is this? — I think it’s _____.', options: ['Minh', 'Minh’s', 'of Minh', 'to Minh'], answer: 1, exp: 'Dùng sở hữu cách "Minh’s" (thay cho "Minh’s laptop").' },
+        { id: 'q51', cat: 'structure', level: 'B2-C1', prompt: 'The more you practice speaking, _____ you become.', options: ['the more confident', 'more confident', 'the most confident', 'confident more'], answer: 0, exp: 'So sánh kép: The + so sánh hơn + S + V, the + so sánh hơn + S + V.' },
+
+        // --- READING COMPREHENSION (12) ---
+        { id: 'q19', cat: 'reading', level: 'B1-B2', passage: 'Keeping a brief daily journal in English lowers the barrier to writing. Instead of aiming for a long essay, learners who jot down five vivid sentences about one real moment—such as the smell of morning coffee or a surprising conversation on the bus—tend to retain new vocabulary twice as long because the words attach to genuine emotions and sensory memory.', prompt: 'According to the passage, why do learners remember vocabulary longer when writing short daily entries?', options: ['They only use simple words', 'They memorize entire essays', 'Words connect to real feelings and sensory details', 'They translate every sentence twice'], answer: 2, exp: 'Đoạn văn nêu rõ: "because the words attach to genuine emotions and sensory memory".' },
+        { id: 'q20', cat: 'reading', level: 'B1-B2', passage: 'Effective reading is not about understanding every single word on the first pass. Skilled readers skim for the overall structure first, note transition signals like "however" or "consequently", and guess unfamiliar words from surrounding context clues before reaching for a dictionary.', prompt: 'What is the main advice given to improve reading efficiency?', options: ['Look up every unknown word immediately', 'Identify structure, transitions, and context clues first', 'Read aloud at maximum speed', 'Skip all paragraphs containing transition words'], answer: 1, exp: 'Người đọc hiệu quả nắm cấu trúc tổng quát, chú ý từ nối và đoán nghĩa qua ngữ cảnh trước khi tra từ.' },
+        { id: 'q21', cat: 'reading', level: 'B2-C1', passage: 'Shadowing differs from passive listening because it forces active articulation in real time. By repeating a speaker’s words just a fraction of a second behind them, learners internalize natural rhythm, connected speech, and intonation patterns rather than isolating individual sounds.', prompt: 'What specific benefit of shadowing does the author emphasize?', options: ['Learning rare academic vocabulary', 'Internalizing natural rhythm and intonation', 'Perfecting silent reading speed', 'Eliminating the need to study grammar'], answer: 1, exp: 'Câu cuối nhấn mạnh: "internalize natural rhythm, connected speech, and intonation patterns".' },
+        { id: 'q52', cat: 'reading', level: 'A2-B1', passage: 'Many learners believe they need two hours of free time every day to improve their English. However, short fifteen-minute sessions spaced across the morning and evening often work better because your brain stays fresh and reviews material right before it fades.', prompt: 'Why are short study sessions often more effective than long ones?', options: ['They require expensive apps', 'They keep the brain fresh and reinforce memory before forgetting', 'They avoid all grammar rules', 'They eliminate the need to sleep'], answer: 1, exp: 'Đoạn văn nêu: "your brain stays fresh and reviews material right before it fades".' },
+        { id: 'q53', cat: 'reading', level: 'B1-B2', passage: 'Strong descriptive writing relies on showing rather than telling. Instead of simply stating "The room was messy," a writer might note "Textbooks lay open across the floor, and two empty mugs balanced on the edge of the desk." Specific nouns and verbs let readers build the image themselves.', prompt: 'What does "showing rather than telling" mean according to the passage?', options: ['Using only adjectives like "messy" or "nice"', 'Drawing pictures instead of writing sentences', 'Using concrete details so readers visualize the scene', 'Avoiding all verbs in descriptive essays'], answer: 2, exp: 'Đưa chi tiết cụ thể (sách mở trên sàn, cốc trống trên mép bàn) giúp người đọc tự hình dung.' },
+        { id: 'q54', cat: 'reading', level: 'B1-B2', passage: 'Spaced repetition schedules each vocabulary review at expanding intervals—one day, three days, a week, and then a month. This approach targets the "forgetting curve", spending effort mainly on words you struggle to recall rather than re-reading words you already know well.', prompt: 'What is the main advantage of spaced repetition?', options: ['It forces you to review easy words every hour', 'It focuses review time on harder words right before you forget them', 'It removes the need for example sentences', 'It works only for verbs'], answer: 1, exp: 'Tối ưu thời gian bằng cách tập trung ôn các từ khó nhớ đúng thời điểm sắp quên.' },
+        { id: 'q55', cat: 'reading', level: 'B2-C1', passage: 'When summarizing charts or graphs, accuracy matters more than listing every minor fluctuation. A well-structured overview highlights the dominant trend—whether figures climbed steadily, dipped sharply, or plateaued—before selecting two or three representative data points to support that summary.', prompt: 'What should come first when summarizing a chart?', options: ['Every single monthly number', 'Personal opinions unrelated to the chart', 'An overview highlighting the dominant trend', 'A list of chart colors and fonts'], answer: 2, exp: 'Cần nêu "overview" thể hiện xu hướng nổi bật trước khi trích dẫn số liệu tiêu biểu.' },
+        { id: 'q56', cat: 'reading', level: 'B2-C1', passage: 'Translation can be a helpful bridge for absolute beginners, yet over-relying on word-for-word translation slows down intermediate speakers. Because idioms, prepositions, and sentence rhythm rarely map neatly between languages, learning phrases as complete chunks builds far more natural fluency.', prompt: 'Why should intermediate learners avoid word-for-word translation?', options: ['Dictionaries are no longer accurate', 'Idioms and sentence rhythm rarely translate directly between languages', 'English has fewer words than other languages', 'Translation destroys reading speed completely'], answer: 1, exp: 'Thành ngữ, giới từ và nhịp câu hiếm khi tương ứng 1–1 giữa các ngôn ngữ nên cần học theo cụm.' },
+        { id: 'q57', cat: 'reading', level: 'A2-B1', passage: 'The public library on Nguyen Street will extend its evening hours starting next Monday. Students preparing for final exams can now stay until 9:00 PM on weekdays, though the quiet study room on the second floor requires free seat reservations online.', prompt: 'What must students do to use the second-floor quiet study room?', options: ['Pay a weekly entrance fee', 'Reserve a seat online for free', 'Bring a professor’s letter', 'Arrive before 7:00 AM'], answer: 1, exp: 'Thông báo ghi rõ: "requires free seat reservations online".' },
+        { id: 'q58', cat: 'reading', level: 'B1-B2', passage: 'Active recall—closing the book and trying to write down what you remember—produces far stronger learning than passively highlighting text. Even when retrieval feels difficult, the mental effort itself strengthens the memory pathway.', prompt: 'Which activity best exemplifies "active recall"?', options: ['Highlighting key sentences three times', 'Closing your notes and quizzing yourself from memory', 'Listening to music while scrolling notes', 'Copying definitions without thinking'], answer: 1, exp: 'Gấp sách lại và tự nhớ/tự kiểm tra chính là phương pháp active recall.' },
+        { id: 'q59', cat: 'reading', level: 'B2-C1', passage: 'Tone shifts depending on audience. An email to a professor calls for polite hedging ("Could we possibly reschedule?"), whereas a quick chat with a classmate invites concise phrasing ("Want to move our meet-up to Friday?"). Mastering register means choosing the right level of formality for the situation.', prompt: 'In this passage, what does the word "register" refer to?', options: ['Signing up for a class', 'Choosing the appropriate level of formality', 'Recording audio for pronunciation', 'Checking attendance'], answer: 1, exp: '"Mastering register means choosing the right level of formality for the situation."' },
+        { id: 'q60', cat: 'reading', level: 'A2-B1', passage: 'Before submitting any paragraph, read it aloud once from start to finish. Your ear often catches missing words, awkward pauses, or repeated phrases that your eyes skip over during silent reading.', prompt: 'Why does the passage recommend reading your draft aloud?', options: ['To improve handwriting neatness', 'To catch awkward phrasing and missing words more easily', 'To increase word count automatically', 'To translate it into another language'], answer: 1, exp: 'Đọc thành tiếng giúp tai phát hiện từ bị thiếu, nhịp ngắt gượng và từ lặp mà mắt hay bỏ qua.' }
+      ];
+
+      const SEED_VOCAB = [
+        // --- DESCRIPTIVE (Tả & Kể) — 14 ---
+        { id: 'v1', word: 'vivid', ipa: '/ˈvɪv.ɪd/ · adj', deck: 'descriptive', vi: 'Sống động, rõ nét', en: 'Producing powerful feelings or strong, clear images in the mind.', ex: 'She gave a vivid account of her hometown festival.', interval: 0, due: 0, reps: 0 },
+        { id: 'v2', word: 'serene', ipa: '/səˈriːn/ · adj', deck: 'descriptive', vi: 'Thanh bình, yên ả', en: 'Calm, peaceful, and untroubled.', ex: 'The lake looked serene under the early morning mist.', interval: 0, due: 0, reps: 0 },
+        { id: 'v3', word: 'bustling', ipa: '/ˈbʌs.lɪŋ/ · adj', deck: 'descriptive', vi: 'Nhộn nhịp, tấp nập', en: 'Full of energetic and noisy activity.', ex: 'We wandered through a bustling night market filled with lanterns.', interval: 0, due: 0, reps: 0 },
+        { id: 'v4', word: 'glimpse', ipa: '/ɡlɪmps/ · n/v', deck: 'descriptive', vi: 'Cái nhìn thoáng qua', en: 'A momentary or partial view of something.', ex: 'I caught a glimpse of the lighthouse through the rain.', interval: 0, due: 0, reps: 0 },
+        { id: 'v5', word: 'evocative', ipa: '/ɪˈvɒk.ə.tɪv/ · adj', deck: 'descriptive', vi: 'Gợi hình, gợi cảm xúc', en: 'Bringing strong images, memories, or feelings to mind.', ex: 'The smell of cinnamon is evocative of winter evenings.', interval: 0, due: 0, reps: 0 },
+        { id: 'v15', word: 'weathered', ipa: '/ˈweð.əd/ · adj', deck: 'descriptive', vi: 'Sạm nắng, in dấu thời gian', en: 'Worn or changed by long exposure to air, sun, or rain.', ex: 'His weathered hands fixed the old wooden bicycle.', interval: 0, due: 0, reps: 0 },
+        { id: 'v16', word: 'nostalgic', ipa: '/nɒsˈtæl.dʒɪk/ · adj', deck: 'descriptive', vi: 'Hoài niệm, nhớ thương quá khứ', en: 'Feeling a sentimental longing for the past.', ex: 'Listening to that melody made everyone feel nostalgic.', interval: 0, due: 0, reps: 0 },
+        { id: 'v17', word: 'fragrant', ipa: '/ˈfreɪ.ɡrənt/ · adj', deck: 'descriptive', vi: 'Thơm ngát, thoang thoảng hương', en: 'Having a pleasant or sweet smell.', ex: 'Fragrant jasmine flowers lined the quiet courtyard.', interval: 0, due: 0, reps: 0 },
+        { id: 'v18', word: 'whisper', ipa: '/ˈwɪs.pər/ · v/n', deck: 'descriptive', vi: 'Thì thầm, xào xạc nhẹ', en: 'To speak very softly or make a gentle rustling sound.', ex: 'A cool breeze whispered through the bamboo leaves.', interval: 0, due: 0, reps: 0 },
+        { id: 'v19', word: 'radiant', ipa: '/ˈreɪ.di.ənt/ · adj', deck: 'descriptive', vi: 'Rạng rỡ, tỏa sáng', en: 'Sending out light; clearly very happy or bright.', ex: 'She greeted the audience with a radiant smile.', interval: 0, due: 0, reps: 0 },
+        { id: 'v20', word: 'crisp', ipa: '/krɪsp/ · adj', deck: 'descriptive', vi: 'Trong lành se lạnh; giòn', en: 'Cool, dry, and refreshing; or firm and crunchy.', ex: 'We stepped out into the crisp December morning.', interval: 0, due: 0, reps: 0 },
+        { id: 'v21', word: 'glisten', ipa: '/ˈɡlɪs.ən/ · v', deck: 'descriptive', vi: 'Lấp lánh, óng ánh', en: 'To shine with a sparkling light, especially when wet.', ex: 'The wet pavement glistened beneath the streetlamps.', interval: 0, due: 0, reps: 0 },
+        { id: 'v22', word: 'humble', ipa: '/ˈhʌm.bəl/ · adj', deck: 'descriptive', vi: 'Khiêm tốn; giản dị', en: 'Having a modest view of one’s importance; simple.', ex: 'Despite his success, he remained humble and kind.', interval: 0, due: 0, reps: 0 },
+        { id: 'v23', word: 'unforgettable', ipa: '/ˌʌn.fəˈɡet.ə.bəl/ · adj', deck: 'descriptive', vi: 'Khó quên', en: 'Impossible to forget; very memorable.', ex: 'Watching the sunrise over the bay was unforgettable.', interval: 0, due: 0, reps: 0 },
+
+        // --- ACADEMIC (Học thuật / Thi cử) — 14 ---
+        { id: 'v6', word: 'resilient', ipa: '/rɪˈzɪl.jənt/ · adj', deck: 'academic', vi: 'Kiên cường, bền bỉ', en: 'Able to withstand or recover quickly from difficult conditions.', ex: 'Resilient learners treat mistakes as useful feedback.', interval: 0, due: 0, reps: 0 },
+        { id: 'v7', word: 'concise', ipa: '/kənˈsaɪs/ · adj', deck: 'academic', vi: 'Súc tích, ngắn gọn mà đủ ý', en: 'Giving a lot of information clearly and in a few words.', ex: 'A concise summary is easier to remember than a long lecture.', interval: 0, due: 0, reps: 0 },
+        { id: 'v8', word: 'coherent', ipa: '/kəʊˈhɪə.rənt/ · adj', deck: 'academic', vi: 'Mạch lạc, chặt chẽ', en: 'Logical and consistent; easy to follow.', ex: 'Good transitions make an essay more coherent.', interval: 0, due: 0, reps: 0 },
+        { id: 'v9', word: 'fluctuate', ipa: '/ˈflʌk.tʃu.eɪt/ · v', deck: 'academic', vi: 'Dao động, thay đổi lên xuống', en: 'To rise and fall irregularly in number or amount.', ex: 'Temperatures fluctuate sharply between day and night.', interval: 0, due: 0, reps: 0 },
+        { id: 'v10', word: 'substantial', ipa: '/səbˈstæn.ʃəl/ · adj', deck: 'academic', vi: 'Đáng kể, lớn', en: 'Of considerable importance, size, or worth.', ex: 'Daily practice produces a substantial improvement over three months.', interval: 0, due: 0, reps: 0 },
+        { id: 'v24', word: 'acknowledge', ipa: '/əkˈnɒl.ɪdʒ/ · v', deck: 'academic', vi: 'Thừa nhận, ghi nhận', en: 'To accept or admit the existence or truth of something.', ex: 'The essay acknowledges both benefits and drawbacks.', interval: 0, due: 0, reps: 0 },
+        { id: 'v25', word: 'crucial', ipa: '/ˈkruː.ʃəl/ · adj', deck: 'academic', vi: 'Cốt yếu, mang tính quyết định', en: 'Extremely important or necessary.', ex: 'Consistent review is crucial for long-term retention.', interval: 0, due: 0, reps: 0 },
+        { id: 'v26', word: 'decline', ipa: '/dɪˈklaɪn/ · v/n', deck: 'academic', vi: 'Giảm sút; từ chối lịch sự', en: 'To become smaller, fewer, or weaker; to politely refuse.', ex: 'Paper map usage declined steeply after 2012.', interval: 0, due: 0, reps: 0 },
+        { id: 'v27', word: 'plateau', ipa: '/ˈplæt.əʊ/ · v/n', deck: 'academic', vi: 'Đi ngang, chững lại', en: 'To reach a state of little or no change after a rise.', ex: 'Sales rose quickly in spring and then plateaued in June.', interval: 0, due: 0, reps: 0 },
+        { id: 'v28', word: 'interpret', ipa: '/ɪnˈtɜː.prɪt/ · v', deck: 'academic', vi: 'Diễn giải, hiểu theo cách', en: 'To explain the meaning of information or actions.', ex: 'Two readers may interpret the same poem differently.', interval: 0, due: 0, reps: 0 },
+        { id: 'v29', word: 'comprehensive', ipa: '/ˌkɒm.prɪˈhen.sɪv/ · adj', deck: 'academic', vi: 'Toàn diện, đầy đủ', en: 'Including or dealing with all or nearly all elements.', ex: 'She built a comprehensive study plan before finals.', interval: 0, due: 0, reps: 0 },
+        { id: 'v30', word: 'enhance', ipa: '/ɪnˈhɑːns/ · v', deck: 'academic', vi: 'Nâng cao, cải thiện chất lượng', en: 'To intensify, increase, or improve quality or value.', ex: 'Reading aloud enhances both rhythm and confidence.', interval: 0, due: 0, reps: 0 },
+        { id: 'v31', word: 'consistent', ipa: '/kənˈsɪs.tənt/ · adj', deck: 'academic', vi: 'Nhất quán, đều đặn', en: 'Acting or done in the same way over time.', ex: 'Consistent effort beats last-minute cramming.', interval: 0, due: 0, reps: 0 },
+        { id: 'v32', word: 'inevitable', ipa: '/ɪˈnev.ɪ.tə.bəl/ · adj', deck: 'academic', vi: 'Không thể tránh khỏi', en: 'Certain to happen; unavoidable.', ex: 'Small mistakes are an inevitable part of learning.', interval: 0, due: 0, reps: 0 },
+
+        // --- DAILY & IDIOMS — 12 ---
+        { id: 'v11', word: 'get the hang of', ipa: 'idiom', deck: 'daily', vi: 'Bắt đầu quen tay, nắm cách làm', en: 'To learn how to do something well, especially after practice.', ex: 'At first shadowing felt awkward, but I quickly got the hang of it.', interval: 0, due: 0, reps: 0 },
+        { id: 'v12', word: 'break the ice', ipa: 'idiom', deck: 'daily', vi: 'Phá vỡ sự ngại ngùng ban đầu', en: 'To do or say something to relieve tension or start conversation.', ex: 'A warm smile is the easiest way to break the ice.', interval: 0, due: 0, reps: 0 },
+        { id: 'v33', word: 'once in a blue moon', ipa: 'idiom', deck: 'daily', vi: 'Rất hiếm khi', en: 'Very rarely; almost never.', ex: 'We only dine out downtown once in a blue moon.', interval: 0, due: 0, reps: 0 },
+        { id: 'v34', word: 'on the same page', ipa: 'idiom', deck: 'daily', vi: 'Cùng chung cách hiểu, đồng thuận', en: 'Having the same understanding or agreement.', ex: 'Let’s review the outline so everyone is on the same page.', interval: 0, due: 0, reps: 0 },
+        { id: 'v35', word: 'call it a day', ipa: 'idiom', deck: 'daily', vi: 'Dừng lại, nghỉ tại đây', en: 'To stop working on something for the rest of the day.', ex: 'We finished ten pages—let’s call it a day.', interval: 0, due: 0, reps: 0 },
+        { id: 'v36', word: 'burn the midnight oil', ipa: 'idiom', deck: 'daily', vi: 'Thức khuya học / làm việc', en: 'To read, study, or work late into the night.', ex: 'She didn’t have to burn the midnight oil because she started early.', interval: 0, due: 0, reps: 0 },
+        { id: 'v37', word: 'piece of cake', ipa: 'idiom', deck: 'daily', vi: 'Dễ ợt, rất đơn giản', en: 'Something that is very easy to do.', ex: 'After two weeks of practice, the listening quiz felt like a piece of cake.', interval: 0, due: 0, reps: 0 },
+        { id: 'v38', word: 'keep an eye on', ipa: 'idiom', deck: 'daily', vi: 'Để mắt theo dõi, chú ý', en: 'To watch or monitor something carefully.', ex: 'Keep an eye on the clock during timed practice.', interval: 0, due: 0, reps: 0 },
+        { id: 'v39', word: 'give it a shot', ipa: 'idiom', deck: 'daily', vi: 'Thử sức một lần', en: 'To attempt or try doing something.', ex: 'Even if the prompt looks hard, give it a shot.', interval: 0, due: 0, reps: 0 },
+        { id: 'v40', word: 'in a nutshell', ipa: 'idiom', deck: 'daily', vi: 'Tóm lại ngắn gọn', en: 'In the fewest possible words; briefly.', ex: 'In a nutshell, focus on clarity before fancy words.', interval: 0, due: 0, reps: 0 },
+        { id: 'v41', word: 'sleep on it', ipa: 'idiom', deck: 'daily', vi: 'Ngẫm nghĩ thêm đến hôm sau', en: 'To delay making a decision until the next day.', ex: 'It’s a big choice, so sleep on it before replying.', interval: 0, due: 0, reps: 0 },
+        { id: 'v42', word: 'hit the books', ipa: 'idiom', deck: 'daily', vi: 'Bắt đầu ôn bài nghiêm túc', en: 'To study intensely, especially for an exam.', ex: 'I need to hit the books this weekend.', interval: 0, due: 0, reps: 0 },
+
+        // --- PHRASAL VERBS — 10 ---
+        { id: 'v13', word: 'come across', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Tình cờ bắt gặp', en: 'To find something or meet someone by chance.', ex: 'I came across a great idiom while reading an article.', interval: 0, due: 0, reps: 0 },
+        { id: 'v14', word: 'catch up on', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Bắt kịp, làm bù phần bị trễ', en: 'To do something you have not had time to do recently.', ex: 'I spent Sunday morning catching up on my vocabulary reviews.', interval: 0, due: 0, reps: 0 },
+        { id: 'v43', word: 'figure out', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Tìm ra lời giải, hiểu ra', en: 'To solve or understand something after thinking.', ex: 'She finally figured out why her sentence sounded stiff.', interval: 0, due: 0, reps: 0 },
+        { id: 'v44', word: 'bring up', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Đề cập đến; nuôi dưỡng', en: 'To mention a topic; to raise a child.', ex: 'He brought up an interesting point during the discussion.', interval: 0, due: 0, reps: 0 },
+        { id: 'v45', word: 'put off', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Trì hoãn', en: 'To postpone or delay doing something.', ex: 'Don’t put off your writing practice until midnight.', interval: 0, due: 0, reps: 0 },
+        { id: 'v46', word: 'look forward to', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Mong đợi (+ V-ing/N)', en: 'To feel excited about something that is going to happen.', ex: 'I look forward to seeing your improved essay.', interval: 0, due: 0, reps: 0 },
+        { id: 'v47', word: 'turn out', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Hóa ra, kết quả là', en: 'To happen or end in a particular way.', ex: 'The presentation turned out much better than I expected.', interval: 0, due: 0, reps: 0 },
+        { id: 'v48', word: 'run out of', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Cạn kiệt, hết sạch', en: 'To have none left of something.', ex: 'We ran out of time before checking the last question.', interval: 0, due: 0, reps: 0 },
+        { id: 'v49', word: 'carry on', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Tiếp tục làm việc đang dở', en: 'To continue doing something.', ex: 'Take a short break, then carry on with your reading.', interval: 0, due: 0, reps: 0 },
+        { id: 'v50', word: 'brush up on', ipa: 'phrasal verb', deck: 'phrasal', vi: 'Ôn lại, trau dồi lại kiến thức cũ', en: 'To improve one’s existing knowledge or skill quickly.', ex: 'I want to brush up on past perfect before the quiz.', interval: 0, due: 0, reps: 0 }
+      ];
+
+      const WRITING_PROMPTS = [
+        {
+          id: 'w_person',
+          title: '1. Miêu tả một người có ảnh hưởng tích cực đến bạn',
+          desc: 'Tập trung vào ngoại hình đặc trưng, giọng nói/cử chỉ, tính cách qua hành động cụ thể và cảm xúc của bạn (100–160 từ).',
+          model: 'My grandfather has always been the calmest presence in our house. He has silver hair neatly combed back, warm crinkles around his eyes, and weathered hands that still fix broken clocks with patience. What makes him truly memorable is not his appearance but his quiet habit of listening without interrupting. Whenever I felt overwhelmed before an exam, he would pour two cups of jasmine tea and say, "Take one steady step at a time." Through his gentle example, he taught me that resilience rarely sounds loud; it simply shows up every day.'
+        },
+        {
+          id: 'w_place',
+          title: '2. Miêu tả một góc phố hoặc quán quen vào buổi sáng',
+          desc: 'Vận dụng ít nhất 3 giác quan (thị giác, thính giác, khứu giác) và các giới từ chỉ vị trí (100–160 từ).',
+          model: 'Just around the corner from my neighborhood park sits a tiny coffee stall shaded by an old tamarind tree. At seven in the morning, golden sunlight filters through the leaves and lands on low blue plastic stools. The air carries the rich aroma of roasted coffee mixed with warm toasted bread. Meanwhile, the steady clink of spoons against glass cups blends softly with distant motorbike horns. Sitting there for ten quiet minutes always resets my mind before a busy day begins.'
+        },
+        {
+          id: 'w_event',
+          title: '3. Kể lại khoảnh khắc đáng nhớ khi vượt qua thử thách',
+          desc: 'Theo trình tự 3 phần: Bối cảnh (Before) → Bước ngoặt (Turning point) → Kết quả & bài học (After) (120–180 từ).',
+          model: 'Last autumn, I had to give my first short presentation entirely in English. In the beginning, my palms felt cold and I worried that I might forget every line. However, as soon as I walked to the front of the room, I took a slow breath and focused on the first friendly face in the second row. Once I delivered the opening question, the tension gradually faded. I spoke steadily, paused between key points, and even answered two unexpected questions without panicking. That afternoon proved to me that confidence is built through action, not by waiting until fear disappears.'
+        },
+        {
+          id: 'w_chart',
+          title: '4. Mô tả ngắn xu hướng biểu đồ đường (Line Graph)',
+          desc: 'Nêu cái nhìn tổng quan (overview), số liệu tăng/giảm chính và so sánh rõ ràng (80–130 từ).',
+          model: 'Overall, the time spent on daily English practice rose noticeably between January and April. At the start of the period, learners averaged only 20 minutes per day, mostly reviewing isolated vocabulary lists. By March, however, the figure doubled to 40 minutes as writing journals and shadowing sessions became part of the routine. Meanwhile, passive scrolling on grammar posts declined steadily from 15 minutes to just 5 minutes a day.'
+        },
+        {
+          id: 'w_object',
+          title: '5. Miêu tả một món đồ gắn với kỷ niệm đặc biệt',
+          desc: 'Tả chất liệu, dấu vết thời gian, công dụng và lý do món đồ đó có ý nghĩa với bạn (100–150 từ).',
+          model: 'On the corner of my desk rests a worn leather notebook my older sister gave me three years ago. Its dark brown cover is slightly faded along the edges, and the brass clasp makes a soft click whenever I open it. Inside, pages filled with blue ink trace my messy first drafts, favorite idioms, and small reminders from tough exam weeks. Whenever I doubt my progress, flipping back to the earliest entries reminds me how far steady curiosity can carry someone.'
+        },
+        {
+          id: 'w_festival',
+          title: '6. Miêu tả bầu không khí một buổi tối lễ hội hoặc chợ đêm',
+          desc: 'Kết hợp màu sắc, âm thanh, hương vị món ăn và nhịp chuyển động của đám đông (110–170 từ).',
+          model: 'By seven o’clock, the entire riverside street glows beneath rows of red and amber paper lanterns. Vendors call out cheerfully as steam curls up from simmering pots of spiced noodles and grilled corn. Families wander shoulder to shoulder, pausing to admire handcrafted fans or listen to a young guitarist beneath the archway. Although the crowd moves slowly, the atmosphere feels lively and welcoming—like the whole neighborhood decided to pause its worries for one warm evening.'
+        },
+        {
+          id: 'w_bar',
+          title: '7. So sánh hai nhóm dữ liệu (Bar Chart)',
+          desc: 'Tập trung vào nhóm cao nhất, thấp nhất và khoảng chênh lệch bằng ngôn ngữ so sánh chính xác (90–140 từ).',
+          model: 'The bar chart compares preferred study methods among 100 high school students. Flashcard apps ranked highest at 42%, slightly ahead of short video lessons at 34%. In contrast, printed grammar workbooks accounted for only 14%, while study groups attracted the smallest share at 10%. Overall, students clearly favor flexible digital tools over traditional group sessions.'
+        },
+        {
+          id: 'w_rain',
+          title: '8. Kể lại một cơn mưa bất chợt làm thay đổi kế hoạch trong ngày',
+          desc: 'Dùng thì quá khứ đơn kết hợp quá khứ tiếp diễn để tạo nhịp kể tự nhiên (100–160 từ).',
+          model: 'We were biking home from the library when dark clouds suddenly swallowed the afternoon sky. Within minutes, heavy raindrops drummed against the pavement, forcing us to duck beneath the awning of a tiny bookshop. While we waited for the storm to pass, the shopkeeper offered us warm ginger tea and showed us a shelf of vintage travel postcards. By the time the sky cleared an hour later, we had laughed more than we had all week. Sometimes an unplanned detour turns out better than the original route.'
+        },
+        {
+          id: 'w_opinion',
+          title: '9. Đoạn văn nêu quan điểm: Học ngắn mỗi ngày hay học dồn cuối tuần?',
+          desc: 'Đưa ra luận điểm chính, 2 lý do kèm ví dụ và câu kết súc tích (120–160 từ).',
+          model: 'In my view, short daily study sessions are far more effective than marathon weekend cramming. First, the brain consolidates new vocabulary and grammar structures more reliably when it meets them repeatedly over several days. For instance, reviewing fifteen flashcards each morning feels effortless compared to memorizing a hundred words on Sunday night. Moreover, brief habits are easier to sustain even during busy exam weeks. Therefore, consistency beats intensity whenever you aim to build lasting language fluency.'
+        },
+        {
+          id: 'w_future',
+          title: '10. Tả mục tiêu tiếng Anh của bạn trong 6 tháng tới',
+          desc: 'Kết hợp thì tương lai và các cụm chỉ kế hoạch cụ thể, đo lường được (100–150 từ).',
+          model: 'Six months from now, I plan to feel comfortable writing clear, well-structured paragraphs without constantly checking a dictionary. To reach that goal, I am going to keep a brief English journal four evenings a week and review due flashcards every morning. In addition, I will spend ten minutes shadowing natural dialogues so my speaking rhythm improves steadily. By staying consistent, I hope to turn English from a school subject into a practical everyday tool.'
+        }
+      ];
+
+      const DICTATION_ITEMS = [
+        { id: 'd1', level: 'A2-B1', hint: 'Chủ đề: Thói quen học mỗi ngày', text: 'Consistent daily practice beats cramming before an exam.' },
+        { id: 'd2', level: 'A2-B1', hint: 'Chủ đề: Miêu tả buổi sáng', text: 'The morning breeze carried the faint scent of rain and fresh coffee.' },
+        { id: 'd3', level: 'B1-B2', hint: 'Chủ đề: Kỹ năng viết', text: 'Specific verbs and sensory details turn a plain sentence into a vivid scene.' },
+        { id: 'd4', level: 'B1-B2', hint: 'Chủ đề: Đọc hiểu & Ngữ cảnh', text: 'Skilled readers infer unfamiliar words from context clues before checking a dictionary.' },
+        { id: 'd5', level: 'B2-C1', hint: 'Chủ đề: Giao tiếp tự nhiên', text: 'Shadowing helps you internalize rhythm, connected speech, and natural intonation.' },
+        { id: 'd6', level: 'B1-B2', hint: 'Chủ đề: Phản tư', text: 'Although progress sometimes feels slow, every small improvement compounds over time.' },
+        { id: 'd7', level: 'A2-B1', hint: 'Chủ đề: Giao tiếp quán cà phê', text: 'Could I have a small iced coffee with less sugar, please?' },
+        { id: 'd8', level: 'A2-B1', hint: 'Chủ đề: Lịch trình', text: 'By the time we reached the bus stop, the evening rush hour had already started.' },
+        { id: 'd9', level: 'B1-B2', hint: 'Chủ đề: Tả cảnh phố đêm', text: 'Warm amber lanterns reflected softly across the ripples of the quiet lake.' },
+        { id: 'd10', level: 'B1-B2', hint: 'Chủ đề: Từ nối học thuật', text: 'However, passive reading alone rarely builds active speaking fluency.' },
+        { id: 'd11', level: 'B1-B2', hint: 'Chủ đề: Phrasal verbs', text: 'I finally figured out how to organize my notes more efficiently.' },
+        { id: 'd12', level: 'B2-C1', hint: 'Chủ đề: Viết biểu đồ', text: 'Online participation climbed steadily before reaching a plateau in late autumn.' },
+        { id: 'd13', level: 'B2-C1', hint: 'Chủ đề: Đảo ngữ', text: 'Rarely do we appreciate how much patience genuine mastery requires.' },
+        { id: 'd14', level: 'A2-B1', hint: 'Chủ đề: Đời sống thường ngày', text: 'Let us review the key phrases together before we call it a day.' },
+        { id: 'd15', level: 'B1-B2', hint: 'Chủ đề: Kể chuyện', text: 'As soon as the rain stopped, the whole neighborhood stepped outside to enjoy the cool air.' },
+        { id: 'd16', level: 'B2-C1', hint: 'Chủ đề: Tư duy phản biện', text: 'She acknowledged the opposing view clearly before offering a concise alternative.' },
+        { id: 'd17', level: 'B1-B2', hint: 'Chủ đề: Ôn thi hiệu quả', text: 'Active recall strengthens memory far better than highlighting every sentence.' },
+        { id: 'd18', level: 'B2-C1', hint: 'Chủ đề: Văn phong súc tích', text: 'Good editing removes redundant words without sacrificing clarity or warmth.' }
+      ];
+
+      const SHADOWING_PACKS = [
+        {
+          id: 's1',
+          title: '1. Coffee Shop Check-in (Giao tiếp hàng ngày)',
+          lines: [
+            { en: 'Hey, I haven’t seen you around here in a while. How have things been?', vi: 'Này, lâu rồi không thấy bạn ở đây. Dạo này mọi thứ thế nào?' },
+            { en: 'Pretty good, actually. I’ve been busy preparing for my English test.', vi: 'Cũng khá ổn. Mình bận ôn cho bài kiểm tra tiếng Anh.' },
+            { en: 'Nice! What part are you focusing on most right now?', vi: 'Tuyệt! Bạn đang tập trung nhất vào phần nào?' },
+            { en: 'Mostly writing and speaking—trying to make my sentences sound more natural.', vi: 'Chủ yếu là viết và nói — cố gắng làm câu văn nghe tự nhiên hơn.' }
+          ]
+        },
+        {
+          id: 's2',
+          title: '2. Describing a City Evening (Tả & Kể)',
+          lines: [
+            { en: 'As dusk settles in, the whole street transforms into a warm river of light.', vi: 'Khi hoàng hôn buông xuống, cả con phố biến thành dòng sông ánh sáng ấm áp.' },
+            { en: 'Soft laughter floats out of tiny cafés tucked beneath old balcony trees.', vi: 'Tiếng cười khẽ vọng ra từ những quán cà phê nhỏ nép dưới hàng cây ban công cũ.' },
+            { en: 'Even after a long day, walking slowly here makes everything feel lighter.', vi: 'Dù sau một ngày dài, đi bộ chậm ở đây khiến mọi thứ nhẹ nhàng hơn.' }
+          ]
+        },
+        {
+          id: 's3',
+          title: '3. Asking for Directions (Du lịch & Hỏi đường)',
+          lines: [
+            { en: 'Excuse me, could you tell me how to get to the city library from here?', vi: 'Xin lỗi, bạn có thể chỉ mình đường đến thư viện thành phố từ đây không?' },
+            { en: 'Sure! Walk straight for two blocks, then turn left at the bakery.', vi: 'Được chứ! Đi thẳng hai dãy nhà, rồi rẽ trái ở tiệm bánh.' },
+            { en: 'Is it far on foot, or should I take the bus?', vi: 'Đi bộ có xa không, hay mình nên bắt xe buýt?' },
+            { en: 'It’s only a seven-minute walk—you can’t miss the glass entrance.', vi: 'Chỉ khoảng 7 phút đi bộ thôi — bạn sẽ thấy ngay lối vào bằng kính.' }
+          ]
+        },
+        {
+          id: 's4',
+          title: '4. Self-Introduction (Phỏng vấn & Thuyết trình)',
+          lines: [
+            { en: 'Hi everyone, thank you for giving me the chance to introduce myself.', vi: 'Chào mọi người, cảm ơn đã cho mình cơ hội giới thiệu bản thân.' },
+            { en: 'I enjoy solving practical problems and breaking complex ideas into clear steps.', vi: 'Mình thích giải quyết vấn đề thực tế và chia ý tưởng phức tạp thành các bước rõ ràng.' },
+            { en: 'Over the past year, I’ve worked steadily on improving both my technical and communication skills.', vi: 'Trong năm qua, mình đã rèn luyện đều đặn cả kỹ năng chuyên môn lẫn giao tiếp.' }
+          ]
+        },
+        {
+          id: 's5',
+          title: '5. Summarizing a Project Update (Học thuật / Công việc)',
+          lines: [
+            { en: 'Overall, our reading speed improved noticeably over the last six weeks.', vi: 'Nhìn chung, tốc độ đọc của chúng ta cải thiện rõ rệt trong sáu tuần qua.' },
+            { en: 'However, transition usage in short essays still needs a bit more attention.', vi: 'Tuy nhiên, việc dùng từ nối trong đoạn văn ngắn vẫn cần chú ý thêm.' },
+            { en: 'For next week, let’s review ten core connectors and test them in real paragraphs.', vi: 'Tuần tới, chúng ta sẽ ôn 10 từ nối cốt lõi và áp dụng vào đoạn văn thật.' }
+          ]
+        },
+        {
+          id: 's6',
+          title: '6. Reflecting on Study Habits (Tư duy học tập)',
+          lines: [
+            { en: 'At first, speaking English out loud felt a little strange to me.', vi: 'Ban đầu, việc nói tiếng Anh thành tiếng làm mình thấy hơi ngại.' },
+            { en: 'Once I switched to five minutes of daily shadowing, the hesitation faded quickly.', vi: 'Khi mình chuyển sang 5 phút shadowing mỗi ngày, sự ngập ngừng giảm rất nhanh.' },
+            { en: 'Now I focus on progress instead of worrying about being perfect.', vi: 'Giờ mình tập trung vào sự tiến bộ thay vì lo lắng phải hoàn hảo.' }
+          ]
+        }
+      ];
+
+      const PHRASE_TRANSITIONS = [
+        'Furthermore,', 'Moreover,', 'In addition,', 'However,', 'Nevertheless,', 'In contrast,',
+        'On the other hand,', 'Meanwhile,', 'Consequently,', 'As a result,', 'Therefore,',
+        'For instance,', 'For example,', 'In particular,', 'In the beginning,', 'Gradually,',
+        'Eventually,', 'As soon as', 'Overall,', 'Noticeably,', 'Ultimately,', 'In short,', 'By contrast,', 'Meanwhile,'
+      ].filter((v, i, a) => a.indexOf(v) === i);
+
+      const PHRASE_SENSORY = [
+        'vivid', 'serene', 'bustling', 'evocative', 'weathered', 'radiant', 'nostalgic',
+        'faint aroma of', 'warm glow', 'golden sunlight', 'crisp morning air', 'steady rhythm',
+        'softly echoed', 'glistened beneath', 'whispered through', 'lingered in the air',
+        'gentle smile', 'unforgettable', 'gradually faded', 'packed shoulder to shoulder',
+        'curled upward', 'clink of spoons', 'deep sigh of relief', 'quiet determination',
+        'bright amber', 'cool breeze', 'weathered hands', 'distinct silhouette'
+      ];
+
+      const WRITING_CHECKLIST = [
+        'Có câu chủ đề (topic sentence) rõ ý ngay đầu đoạn',
+        'Ít nhất 2–3 chi tiết cụ thể (giác quan, hành động, số liệu)',
+        'Sử dụng ít nhất 2 từ nối mạch lạc giữa các ý',
+        'Thì động từ nhất quán xuyên suốt đoạn',
+        'Đa dạng độ dài câu (kết hợp câu ngắn và câu phức)',
+        'Tránh lặp một từ khóa quá 3 lần (dùng từ đồng nghĩa)',
+        'Dùng đúng mạo từ (a / an / the) và giới từ (in / on / at)',
+        'Đúng quy tắc chia động từ với chủ ngữ (S–V agreement)',
+        'Có câu kết khép ý, đọng lại cảm xúc hoặc kết luận rõ',
+        'Đã đọc lại thành tiếng để rà lỗi chính tả và dấu câu'
+      ];
+
+      const TRANSITION_BANK = ['however', 'therefore', 'meanwhile', 'furthermore', 'moreover', 'although', 'despite', 'because', 'eventually', 'overall', 'similarly', 'first', 'finally', 'instead', 'otherwise', 'consequently', 'whereas', 'besides', 'nevertheless', 'noticeably', 'once', 'ultimately', 'gradually', 'contrast', 'instance', 'example', 'addition', 'particular'];
+
+      const REF_DATA = {
+        tenses: [
+          ['Present Simple', 'S + V(s/es)', 'always, usually, often, every day', 'She writes daily.'],
+          ['Present Continuous', 'S + am/is/are + V-ing', 'now, at the moment, currently', 'They are studying now.'],
+          ['Present Perfect', 'S + have/has + V3', 'since, for, already, yet, ever', 'I have read five books.'],
+          ['Present Perfect Cont.', 'S + have/has been + V-ing', 'for + time, since, all day', 'She has been practicing for an hour.'],
+          ['Past Simple', 'S + V2 / -ed', 'yesterday, last week, ago, in 2022', 'He finished the draft yesterday.'],
+          ['Past Continuous', 'S + was/were + V-ing', 'while, when + past action', 'I was cooking when he called.'],
+          ['Past Perfect', 'S + had + V3', 'before, by the time, after', 'The train had left before we arrived.'],
+          ['Past Perfect Cont.', 'S + had been + V-ing', 'before, for + time (in past)', 'She had been waiting for two hours.'],
+          ['Future Simple', 'S + will + V', 'tomorrow, next week, probably', 'I will review these cards tonight.'],
+          ['Be going to', 'S + am/is/are going to + V', 'kế hoạch đã định, dấu hiệu rõ', 'It is going to rain soon.'],
+          ['Future Continuous', 'S + will be + V-ing', 'at this time tomorrow', 'I will be traveling tomorrow morning.'],
+          ['Future Perfect', 'S + will have + V3', 'by next month, by the time', 'By May, she will have graduated.'],
+          ['Future Perfect Cont.', 'S + will have been + V-ing', 'by + time, for + duration', 'By noon, I will have been studying for 3h.'],
+          ['Future in the Past (Simple)', 'S + would + V', 'lời hứa/dự đoán trong quá khứ', 'She said she would call later.'],
+          ['Future in the Past (Cont.)', 'S + would be + V-ing', 'đang diễn ra (góc nhìn quá khứ)', 'I knew he would be waiting outside.'],
+          ['Future in the Past (Perf.)', 'S + would have + V3', 'điều chưa xảy ra / giả định quá khứ', 'I thought we would have finished by five.']
+        ],
+        pos: [
+          ['Noun (Danh từ)', 'Người, vật, địa điểm, ý niệm', '-tion, -ment, -ness, -ity', 'creativity, silence'],
+          ['Verb (Động từ)', 'Hành động hoặc trạng thái', '-ize, -ify, -ate, -en', 'organize, strengthen'],
+          ['Adjective (Tính từ)', 'Bổ nghĩa cho danh từ', '-ful, -ous, -ive, -al, -ible', 'vivid, evocative, careful'],
+          ['Adverb (Trạng từ)', 'Bổ nghĩa cho V, Adj, Adv khác', '-ly (phổ biến)', 'steadily, quietly'],
+          ['Preposition (Giới từ)', 'Chỉ vị trí, thời gian, hướng', 'in, on, at, under, beside', 'at dusk, under the tree'],
+          ['Conjunction (Liên từ)', 'Nối từ, cụm từ, mệnh đề', 'FANBOYS, although, while', 'and, but, although'],
+          ['Pronoun (Đại từ)', 'Thay thế cho danh từ', 'he, she, they, whose, which', 'mine, themselves'],
+          ['Determiner (Từ hạn định)', 'Xác định danh từ', 'a, an, the, this, every, some', 'the old park'],
+          ['Article (Mạo từ)', 'Xác định / không xác định', 'a / an / the / Ø', 'an idea, the river'],
+          ['Quantifier (Lượng từ)', 'Chỉ số lượng', 'many, much, a few, little, several', 'several setbacks'],
+          ['Modal Verb (Khuyết thiếu)', 'Khả năng, lời khuyên, nghĩa vụ', 'can, could, should, must, might', 'You should proofread it.'],
+          ['Gerund / Infinitive', 'V-ing / to-V làm chủ hoặc tân ngữ', 'enjoy + V-ing, decide + to-V', 'Reading helps you write.']
+        ],
+        contractions: [
+          ['It’s / Its', 'It’s = It is / It has', 'Its = sở hữu của nó', 'It’s raining. / Its cover is blue.'],
+          ['They’re / Their / There', 'They’re = They are', 'Their = của họ; There = ở đó', 'They’re over there with their bags.'],
+          ['You’re / Your', 'You’re = You are', 'Your = của bạn', 'You’re improving your writing.'],
+          ['Who’s / Whose', 'Who’s = Who is / has', 'Whose = của ai', 'Who’s that? / Whose notebook is this?'],
+          ['We’re / Were / Where', 'We’re = We are', 'Were = quá khứ "be"; Where = ở đâu', 'We’re here where we were born.'],
+          ['I’m / I’ve / I’d', 'am / have / would hoặc had', 'Dạng rút gọn tự nhiên trong nói', 'I’d love to try it.'],
+          ['Don’t / Doesn’t / Didn’t', 'Phủ định hiện tại / quá khứ', 'Theo sau luôn là V nguyên mẫu', 'He doesn’t live here.'],
+          ['Won’t / Can’t / Shan’t', 'will not / cannot / shall not', 'Dạng phủ định rút gọn tương lai', 'I won’t forget this lesson.'],
+          ['Affect / Effect', 'affect (v) = tác động', 'effect (n) = hiệu quả / tác động', 'Sleep affects memory. / A clear effect.'],
+          ['Accept / Except', 'accept (v) = chấp nhận', 'except (prep) = ngoại trừ', 'Everyone agreed except Nam.'],
+          ['Loose / Lose', 'loose (adj) = lỏng lẻo', 'lose (v) = mất, thua', 'Don’t lose your notebook.'],
+          ['Advice / Advise', 'advice (n) = lời khuyên', 'advise (v) = khuyên bảo', 'She gave me good advice.'],
+          ['What / Which', 'What = lựa chọn rộng', 'Which = lựa chọn giới hạn', 'Which book do you prefer?'],
+          ['Who / Whom', 'Who = chủ ngữ', 'Whom = tân ngữ (trang trọng)', 'Who called? / To whom did you write?'],
+          ['How often / How long', 'How often = tần suất', 'How long = thời lượng', 'How long have you studied?'],
+          ['How many / How much', 'How many = đếm được', 'How much = không đếm được', 'How much time do we have?'],
+          ['Then / Than', 'then = sau đó', 'than = hơn (so sánh)', 'Better late than never.'],
+          ['Since / For', 'since + mốc thời gian', 'for + khoảng thời gian', 'since 2022 / for three years']
+        ],
+        irregular: [
+          ['be', 'was / were', 'been', 'thì, là, ở'],
+          ['begin', 'began', 'begun', 'bắt đầu'],
+          ['break', 'broke', 'broken', 'làm vỡ, phá vỡ'],
+          ['bring', 'brought', 'brought', 'mang lại'],
+          ['build', 'built', 'built', 'xây dựng'],
+          ['buy', 'bought', 'bought', 'mua'],
+          ['catch', 'caught', 'caught', 'bắt, nắm'],
+          ['choose', 'chose', 'chosen', 'lựa chọn'],
+          ['come', 'came', 'come', 'đến'],
+          ['cut', 'cut', 'cut', 'cắt'],
+          ['do', 'did', 'done', 'làm'],
+          ['draw', 'drew', 'drawn', 'vẽ, rút'],
+          ['drink', 'drank', 'drunk', 'uống'],
+          ['drive', 'drove', 'driven', 'lái xe'],
+          ['eat', 'ate', 'eaten', 'ăn'],
+          ['fall', 'fell', 'fallen', 'rơi, ngã'],
+          ['feel', 'felt', 'felt', 'cảm thấy'],
+          ['find', 'found', 'found', 'tìm thấy'],
+          ['fly', 'flew', 'flown', 'bay'],
+          ['forget', 'forgot', 'forgotten', 'quên'],
+          ['get', 'got', 'got / gotten', 'nhận được, trở nên'],
+          ['give', 'gave', 'given', 'đưa, tặng'],
+          ['go', 'went', 'gone', 'đi'],
+          ['grow', 'grew', 'grown', 'lớn lên, phát triển'],
+          ['have', 'had', 'had', 'có'],
+          ['hear', 'heard', 'heard', 'nghe thấy'],
+          ['hold', 'held', 'held', 'giữ, cầm'],
+          ['keep', 'kept', 'kept', 'giữ'],
+          ['know', 'knew', 'known', 'biết'],
+          ['lead', 'led', 'led', 'dẫn dắt'],
+          ['leave', 'left', 'left', 'rời đi'],
+          ['lose', 'lost', 'lost', 'mất, thua'],
+          ['make', 'made', 'made', 'tạo ra, làm'],
+          ['meet', 'met', 'met', 'gặp gỡ'],
+          ['pay', 'paid', 'paid', 'trả tiền'],
+          ['put', 'put', 'put', 'đặt, để'],
+          ['read', 'read (/red/)', 'read (/red/)', 'đọc'],
+          ['run', 'ran', 'run', 'chạy'],
+          ['say', 'said', 'said', 'nói'],
+          ['see', 'saw', 'seen', 'nhìn thấy'],
+          ['send', 'sent', 'sent', 'gửi'],
+          ['speak', 'spoke', 'spoken', 'nói (ngôn ngữ)'],
+          ['spend', 'spent', 'spent', 'tiêu, dành thời gian'],
+          ['take', 'took', 'taken', 'lấy, mang'],
+          ['teach', 'taught', 'taught', 'dạy'],
+          ['tell', 'told', 'told', 'kể, bảo'],
+          ['think', 'thought', 'thought', 'nghĩ'],
+          ['understand', 'understood', 'understood', 'hiểu'],
+          ['wear', 'wore', 'worn', 'mặc, đeo'],
+          ['write', 'wrote', 'written', 'viết']
+        ],
+        structures: [
+          ['Inversion (Đảo ngữ phủ định)', 'Rarely / Never / Little + aux + S + V', 'Nhấn mạnh trong bài viết trang trọng', 'Rarely have I seen such a vivid sketch.'],
+          ['No sooner ... than', 'No sooner + had + S + V3 + than + S + V2', 'Kể hai hành động nối tiếp nhau', 'No sooner had we sat down than it rained.'],
+          ['Not only ... but also', 'Not only + aux + S + V, but S also + V', 'Mở rộng ý song song, tạo điểm nhấn', 'Not only does it save time, but it also boosts recall.'],
+          ['Cleft sentence (Câu chẻ)', 'It is/was + [X] + that + ...', 'Nhấn mạnh đúng thành phần cần lưu ý', 'It was her quiet kindness that stayed with me.'],
+          ['Double comparison', 'The + comp + S + V, the + comp + S + V', 'Nêu mối quan hệ tỉ lệ thuận/nghịch', 'The more you read aloud, the smoother you sound.'],
+          ['Participle clause (Chủ động)', 'V-ing, S + V', 'Gộp hai hành động cùng chủ ngữ', 'Stepping outside, I felt the crisp breeze.'],
+          ['Participle clause (Bị động)', 'V3/ed, S + V', 'Miêu tả trạng thái ngắn gọn, gợi hình', 'Shrouded in mist, the valley looked serene.'],
+          ['Conditional Type 3', 'If + S + had + V3, S + would have + V3', 'Giả thiết trái với quá khứ', 'If I had started earlier, I would have felt calmer.'],
+          ['Mixed Conditional', 'If + had + V3, S + would + V (now)', 'Hệ quả hiện tại từ việc quá khứ', 'If she had moved abroad, she would speak fluently now.'],
+          ['So / Such ... that', 'so + adj/adv + that / such + NP + that', 'Nhấn mạnh mức độ gây ra kết quả', 'It was such an engaging story that I read it twice.'],
+          ['Subjunctive (Giả định)', 'It is crucial/vital that + S + V (bare)', 'Khuyến nghị mang tính học thuật', 'It is vital that every draft be reviewed aloud.'],
+          ['Used to vs. Be used to', 'used to + V / be used to + V-ing', 'Phân biệt thói quen cũ và quen việc gì', 'I am used to practicing every morning now.']
+        ]
+      };
+
+            /* ================= STATE INIT ================= */
+      const defaultState = {
+        dailyGoal: 50,
+        xpByDay: {},
+        streak: 0,
+        lastActiveDay: null,
+        stats: {
+          grammar: { ok: 0, total: 0 },
+          vocab: { ok: 0, total: 0 },
+          structure: { ok: 0, total: 0 },
+          reading: { ok: 0, total: 0 },
+          dictation: { ok: 0, total: 0 }
+        },
+        history: [],
+        customQuestions: [],
+        vocab: SEED_VOCAB.map(v => ({ ...v })),
+        drafts: {},
+        checklist: {}
+      };
+
+      let state = Object.assign({}, defaultState, safeLoad() || {});
+      state.stats = Object.assign({}, defaultState.stats, state.stats || {});
+      if (!Array.isArray(state.vocab) || !state.vocab.length) {
+        state.vocab = SEED_VOCAB.map(v => ({ ...v }));
+      } else {
+        const existingIds = new Set(state.vocab.map(v => v.id));
+        SEED_VOCAB.forEach(sv => { if (!existingIds.has(sv.id)) state.vocab.push({ ...sv }); });
+      }
+      if (!Array.isArray(state.customQuestions)) state.customQuestions = [];
+      if (!Array.isArray(state.history)) state.history = [];
+      if (!state.drafts) state.drafts = {};
+      if (!state.xpByDay) state.xpByDay = {};
+      if (!state.checklist) state.checklist = {};
+
+      function persist() { safeSave(state); }
+
+      /* ================= HELPERS ================= */
+      function $(id) { return document.getElementById(id); }
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+      function toast(msg) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        $('toast-wrap').appendChild(el);
+        setTimeout(() => { el.remove(); }, 2800);
+      }
+      function addXP(amount, label) {
+        const tk = todayKey();
+        state.xpByDay[tk] = (state.xpByDay[tk] || 0) + amount;
+        if (state.lastActiveDay !== tk) {
+          const prev = new Date();
+          prev.setDate(prev.getDate() - 1);
+          const yk = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
+          state.streak = state.lastActiveDay === yk ? (state.streak || 0) + 1 : 1;
+          state.lastActiveDay = tk;
+        }
+        if (label) {
+          state.history.unshift({ time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), day: tk, label, xp: amount });
+          state.history = state.history.slice(0, 12);
+        }
+        persist();
+        renderHeaderAndDashboard();
+      }
+      function speakText(text, rate = 1) {
+        if (!('speechSynthesis' in window)) {
+          toast('Trình duyệt không hỗ trợ đọc giọng nói.');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = rate;
+          const voices = window.speechSynthesis.getVoices();
+          const enVoice = voices.find(v => /en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+          if (enVoice) u.voice = enVoice;
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          toast('Không thể phát âm thanh lúc này.');
+        }
+      }
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      /* ================= NAVIGATION ================= */
+      let currentView = 'dashboard';
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${view}`));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+        $('sidebar').classList.remove('open');
+        $('drawer-backdrop').classList.remove('open');
+        if (view === 'dashboard') renderHeaderAndDashboard();
+        if (view === 'vocab') renderVocab();
+        if (view === 'writing') renderWritingMetrics();
+        if (view === 'reference') renderRef();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.jump));
+      });
+      $('btn-menu').addEventListener('click', () => {
+        $('sidebar').classList.toggle('open');
+        $('drawer-backdrop').classList.toggle('open');
+      });
+      $('drawer-backdrop').addEventListener('click', () => {
+        $('sidebar').classList.remove('open');
+        $('drawer-backdrop').classList.remove('open');
+      });
+
+      /* Modals */
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+      document.querySelectorAll('[data-close-modal]').forEach(b => {
+        b.addEventListener('click', () => closeModal(b.dataset.closeModal));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(m => {
+        m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+      });
+
+      /* ================= DASHBOARD ================= */
+      function getDueCount() {
+        const now = Date.now();
+        return state.vocab.filter(v => (v.due || 0) <= now).length;
+      }
+
+      function renderHeaderAndDashboard() {
+        const xp = state.xpByDay[todayKey()] || 0;
+        const goal = Math.max(10, state.dailyGoal || 50);
+        const pct = Math.min(100, Math.round((xp / goal) * 100));
+        $('sidebar-xp-text').textContent = `${xp} / ${goal} XP`;
+        $('sidebar-xp-bar').style.width = `${pct}%`;
+        $('topbar-xp').textContent = `${xp} XP`;
+        $('sidebar-streak').textContent = `Chuỗi: ${state.streak || 0} ngày`;
+        $('nav-due-badge').textContent = getDueCount();
+
+        let totalOk = 0, totalAns = 0;
+        ['grammar', 'vocab', 'structure', 'reading', 'dictation'].forEach(k => {
+          totalOk += state.stats[k]?.ok || 0;
+          totalAns += state.stats[k]?.total || 0;
+        });
+        $('stat-xp').textContent = xp;
+        $('stat-answered').textContent = totalAns;
+        $('stat-accuracy').textContent = totalAns ? `${Math.round((totalOk / totalAns) * 100)}%` : '—';
+        $('stat-mastered').textContent = state.vocab.filter(v => (v.interval || 0) >= 3).length;
+
+        // Word of the day deterministic by date
+        const idx = new Date().getDate() % state.vocab.length;
+        const w = state.vocab[idx] || SEED_VOCAB[0];
+        $('wotd-word').textContent = w.word;
+        $('wotd-meta').textContent = w.ipa || '';
+        $('wotd-meaning').textContent = w.vi;
+        $('wotd-example').textContent = w.ex ? `"${w.ex}"` : '';
+        $('btn-wotd-speak').onclick = () => speakText(w.word, 0.92);
+
+        // Skill bars
+        const labels = { grammar: 'Ngữ pháp', vocab: 'Từ vựng', structure: 'Cấu trúc câu', reading: 'Đọc hiểu', dictation: 'Nghe chép' };
+        $('skill-bars').innerHTML = Object.keys(labels).map(k => {
+          const st = state.stats[k] || { ok: 0, total: 0 };
+          const p = st.total ? Math.round((st.ok / st.total) * 100) : 0;
+          return `<div class="bar-row">
+            <span>${labels[k]}</span>
+            <div class="bar-track"><div class="bar-val" style="width:${p}%;background:${p < 60 && st.total ? 'var(--accent)' : 'var(--primary)'}"></div></div>
+            <span class="mono" style="text-align:right;color:var(--text-muted);">${st.total ? p + '%' : '—'}</span>
+          </div>`;
+        }).join('');
+
+        // Recent history
+        if (!state.history.length) {
+          $('recent-history').innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:13.5px;">Chưa có hoạt động nào. Hãy bắt đầu bằng một bài luyện đề nhanh hoặc ôn 5 thẻ từ vựng!</p>';
+        } else {
+          $('recent-history').innerHTML = state.history.map(h => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
+              <span><strong>${esc(h.label)}</strong> <span style="color:var(--text-subtle);">· ${esc(h.time)}</span></span>
+              <span class="pill pill-primary">+${h.xp} XP</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      $('btn-clear-history').addEventListener('click', () => {
+        state.history = [];
+        persist();
+        renderHeaderAndDashboard();
+        toast('Đã xoá lịch sử gần đây.');
+      });
+
+      /* ================= QUIZ ENGINE ================= */
+      const CAT_LABELS = { grammar: 'Ngữ pháp', vocab: 'Từ vựng', structure: 'Cấu trúc câu', reading: 'Đọc hiểu' };
+      let quizSession = null;
+      let quizTimerId = null;
+
+      function getAllQuestions() {
+        return SEED_QUESTIONS.concat(state.customQuestions || []);
+      }
+      function updatePoolInfo() {
+        const cat = $('quiz-cat').value;
+        const lv = $('quiz-level').value;
+        const pool = getAllQuestions().filter(q => (cat === 'all' || q.cat === cat) && (lv === 'all' || q.level === lv));
+        $('quiz-pool-info').textContent = `Có ${pool.length} câu hỏi phù hợp trong ngân hàng đề (bao gồm ${state.customQuestions.length} câu tự thêm).`;
+      }
+      $('quiz-cat').addEventListener('change', updatePoolInfo);
+      $('quiz-level').addEventListener('change', updatePoolInfo);
+      updatePoolInfo();
+
+      function stopQuizTimer() {
+        if (quizTimerId) { clearInterval(quizTimerId); quizTimerId = null; }
+      }
+
+      function startQuiz() {
+        const cat = $('quiz-cat').value;
+        const lv = $('quiz-level').value;
+        const count = parseInt($('quiz-count').value, 10);
+        const mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+        const timed = $('quiz-timer-toggle').checked;
+
+        let pool = getAllQuestions().filter(q => (cat === 'all' || q.cat === cat) && (lv === 'all' || q.level === lv));
+        if (!pool.length) {
+          toast('Không tìm thấy câu hỏi phù hợp. Hãy chọn "Tất cả".');
+          return;
+        }
+        pool = shuffle(pool).slice(0, Math.min(count, pool.length));
+        quizSession = {
+          items: pool,
+          idx: 0,
+          answers: {},
+          mode,
+          submitted: false,
+          remainingSec: timed ? pool.length * 45 : 0,
+          timed
+        };
+        $('quiz-setup').style.display = 'none';
+        $('quiz-result').style.display = 'none';
+        $('quiz-stage').style.display = 'block';
+        stopQuizTimer();
+        if (timed) {
+          $('q-timer').style.display = 'inline-flex';
+          tickQuizTimer();
+          quizTimerId = setInterval(() => {
+            if (!quizSession || quizSession.submitted) return stopQuizTimer();
+            quizSession.remainingSec--;
+            if (quizSession.remainingSec <= 0) {
+              quizSession.remainingSec = 0;
+              tickQuizTimer();
+              finishQuiz();
+            } else {
+              tickQuizTimer();
+            }
+          }, 1000);
+        } else {
+          $('q-timer').style.display = 'none';
+        }
+        renderQuizQuestion();
+      }
+
+      function tickQuizTimer() {
+        const s = quizSession.remainingSec;
+        $('q-timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function renderQuizQuestion() {
+        const s = quizSession;
+        const q = s.items[s.idx];
+        const chosen = s.answers[s.idx];
+        const locked = s.mode === 'instant' && chosen !== undefined;
+
+        $('q-progress').textContent = `Câu ${s.idx + 1} / ${s.items.length}`;
+        $('q-cat-badge').textContent = CAT_LABELS[q.cat] || q.cat;
+        $('q-level-badge').textContent = q.level;
+        $('q-bar').style.width = `${Math.round(((s.idx + 1) / s.items.length) * 100)}%`;
+
+        if (q.passage) {
+          $('q-passage').style.display = 'block';
+          $('q-passage').textContent = q.passage;
+        } else {
+          $('q-passage').style.display = 'none';
+        }
+        $('q-prompt').textContent = q.prompt;
+
+        const keys = ['A', 'B', 'C', 'D'];
+        $('q-options').innerHTML = q.options.map((opt, i) => {
+          let cls = 'quiz-option';
+          if (locked) {
+            if (i === q.answer) cls += ' correct';
+            else if (i === chosen) cls += ' wrong';
+          } else if (i === chosen) {
+            cls += ' selected';
+          }
+          return `<button type="button" class="${cls}" data-opt="${i}" ${locked ? 'disabled' : ''}>
+            <span class="opt-key">${keys[i]}</span>
+            <span>${esc(opt)}</span>
+          </button>`;
+        }).join('');
+
+        $('q-options').querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => selectOption(parseInt(btn.dataset.opt, 10)));
+        });
+
+        if (locked) {
+          $('q-explanation').style.display = 'block';
+          const ok = chosen === q.answer;
+          $('q-explanation').innerHTML = `<strong style="color:${ok ? 'var(--success)' : 'var(--danger)'}">${ok ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là ${keys[q.answer]}.`}</strong><div style="margin-top:4px;">${esc(q.exp || 'Không có giải thích thêm.')}</div>`;
+        } else {
+          $('q-explanation').style.display = 'none';
+        }
+
+        $('btn-prev-q').disabled = s.idx === 0;
+        const isLast = s.idx === s.items.length - 1;
+        $('btn-next-q').textContent = isLast ? (s.mode === 'exam' ? 'Nộp bài' : 'Xem kết quả') : 'Câu tiếp theo →';
+        $('btn-submit-exam').style.display = (s.mode === 'exam' && !isLast) ? 'inline-flex' : 'none';
+      }
+
+      function selectOption(i) {
+        if (!quizSession || quizSession.submitted) return;
+        if (quizSession.mode === 'instant' && quizSession.answers[quizSession.idx] !== undefined) return;
+        quizSession.answers[quizSession.idx] = i;
+        renderQuizQuestion();
+      }
+
+      function finishQuiz() {
+        stopQuizTimer();
+        const s = quizSession;
+        s.submitted = true;
+        let ok = 0;
+        s.items.forEach((q, i) => {
+          const isOk = s.answers[i] === q.answer;
+          if (isOk) ok++;
+          if (!state.stats[q.cat]) state.stats[q.cat] = { ok: 0, total: 0 };
+          state.stats[q.cat].total += 1;
+          if (isOk) state.stats[q.cat].ok += 1;
+        });
+        const pct = Math.round((ok / s.items.length) * 100);
+        const earned = ok * 4 + (pct >= 80 ? 5 : 0);
+        addXP(earned, `Luyện đề (${ok}/${s.items.length} đúng)`);
+
+        $('quiz-stage').style.display = 'none';
+        $('quiz-result').style.display = 'block';
+        const keys = ['A', 'B', 'C', 'D'];
+        $('quiz-result').innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <div>
+              <h2 style="margin:0;font-size:21px;">Kết quả: ${ok} / ${s.items.length} (${pct}%)</h2>
+              <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">Bạn nhận được <strong>+${earned} XP</strong>. Xem lại các câu bên dưới để nắm chắc lỗi sai.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn" id="btn-quiz-new" type="button">Cấu hình đề mới</button>
+              <button class="btn btn-primary" id="btn-quiz-retry" type="button">Làm lại bộ này</button>
+            </div>
+          </div>
+          <div class="grid" style="gap:10px;">
+            ${s.items.map((q, i) => {
+              const ua = s.answers[i];
+              const isOk = ua === q.answer;
+              return `<div style="padding:12px 14px;border-radius:10px;border:1px solid ${isOk ? '#B7DEC7' : '#E7BEBE'};background:${isOk ? '#F3FAF5' : '#FCF4F4'};">
+                <div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:4px;">
+                  <strong>Câu ${i + 1}: ${esc(q.prompt)}</strong>
+                  <span class="pill ${isOk ? 'pill-success' : 'pill-danger'}">${isOk ? 'Đúng' : 'Sai'}</span>
+                </div>
+                <div style="font-size:13px;color:var(--text-muted);">
+                  Bạn chọn: <strong>${ua !== undefined ? keys[ua] + '. ' + esc(q.options[ua]) : 'Bỏ trống'}</strong> · Đáp án: <strong>${keys[q.answer]}. ${esc(q.options[q.answer])}</strong>
+                </div>
+                <div style="font-size:13px;margin-top:4px;">${esc(q.exp || '')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+        $('btn-quiz-new').addEventListener('click', () => {
+          $('quiz-result').style.display = 'none';
+          $('quiz-setup').style.display = 'block';
+        });
+        $('btn-quiz-retry').addEventListener('click', () => {
+          s.idx = 0; s.answers = {}; s.submitted = false;
+          $('quiz-result').style.display = 'none';
+          $('quiz-stage').style.display = 'block';
+          renderQuizQuestion();
+        });
+      }
+
+      $('btn-start-quiz').addEventListener('click', startQuiz);
+      $('btn-prev-q').addEventListener('click', () => {
+        if (quizSession && quizSession.idx > 0) { quizSession.idx--; renderQuizQuestion(); }
+      });
+      $('btn-next-q').addEventListener('click', () => {
+        if (!quizSession) return;
+        if (quizSession.idx < quizSession.items.length - 1) {
+          quizSession.idx++;
+          renderQuizQuestion();
+        } else {
+          finishQuiz();
+        }
+      });
+      $('btn-submit-exam').addEventListener('click', finishQuiz);
+      $('btn-quit-quiz').addEventListener('click', () => {
+        stopQuizTimer();
+        quizSession = null;
+        $('quiz-stage').style.display = 'none';
+        $('quiz-setup').style.display = 'block';
+      });
+
+      // Add custom question
+      $('btn-open-add-q').addEventListener('click', () => openModal('modal-add-q'));
+      $('form-add-q').addEventListener('submit', e => {
+        e.preventDefault();
+        const q = {
+          id: 'cq_' + Date.now(),
+          cat: $('aq-cat').value,
+          level: $('aq-level').value,
+          prompt: $('aq-prompt').value.trim(),
+          options: [$('aq-opt-0').value.trim(), $('aq-opt-1').value.trim(), $('aq-opt-2').value.trim(), $('aq-opt-3').value.trim()],
+          answer: parseInt($('aq-correct').value, 10),
+          exp: $('aq-exp').value.trim()
+        };
+        state.customQuestions.push(q);
+        persist();
+        updatePoolInfo();
+        e.target.reset();
+        closeModal('modal-add-q');
+        toast('Đã lưu câu hỏi mới vào ngân hàng đề!');
+      });
+
+      // Keyboard shortcuts for quiz & flashcards
+      document.addEventListener('keydown', e => {
+        if (e.target.matches('input, textarea, select')) return;
+        if (currentView === 'quiz' && quizSession && !quizSession.submitted) {
+          if (['1', '2', '3', '4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+          if (e.key === 'Enter') $('btn-next-q').click();
+        } else if (currentView === 'vocab' && $('vocab-card-mode').style.display !== 'none' && e.code === 'Space') {
+          e.preventDefault();
+          $('flashcard').classList.toggle('flipped');
+        }
+      });
+
+      /* ================= VOCAB & SRS ================= */
+      const DECK_LABELS = { descriptive: 'Tả & Kể', academic: 'Học thuật', daily: 'Giao tiếp', phrasal: 'Phrasal Verbs' };
+      let vocabFilter = 'all';
+      let vocabListMode = false;
+      let currentCard = null;
+
+      function getFilteredVocab() {
+        const now = Date.now();
+        return state.vocab.filter(v => {
+          if (vocabFilter === 'due') return (v.due || 0) <= now;
+          if (vocabFilter === 'all') return true;
+          return v.deck === vocabFilter;
+        });
+      }
+
+      function renderVocab() {
+        const list = getFilteredVocab();
+        $('vocab-counter').textContent = `${list.length} thẻ`;
+        $('nav-due-badge').textContent = getDueCount();
+
+        if (!vocabListMode) {
+          $('vocab-card-mode').style.display = 'block';
+          $('vocab-list-mode').style.display = 'none';
+          $('flashcard').classList.remove('flipped');
+          if (!list.length) {
+            currentCard = null;
+            $('fc-word').textContent = 'Đã ôn xong!';
+            $('fc-ipa').textContent = 'Chọn "Tất cả" để xem lại toàn bộ từ vựng.';
+            $('fc-deck-tag').textContent = 'Hoàn tất';
+            $('fc-meaning').textContent = 'Tuyệt vời';
+            $('fc-en-def').textContent = '';
+            $('fc-example').textContent = '';
+          } else {
+            currentCard = list[0];
+            $('fc-word').textContent = currentCard.word;
+            $('fc-ipa').textContent = currentCard.ipa || '';
+            $('fc-deck-tag').textContent = DECK_LABELS[currentCard.deck] || currentCard.deck;
+            $('fc-status-tag').textContent = currentCard.interval >= 3 ? `Đã thuộc (${currentCard.interval}d)` : currentCard.reps ? 'Đang ôn' : 'Mới';
+            $('fc-meaning').textContent = currentCard.vi;
+            $('fc-en-def').textContent = currentCard.en || '';
+            $('fc-example').textContent = currentCard.ex ? `"${currentCard.ex}"` : '';
+          }
+        } else {
+          $('vocab-card-mode').style.display = 'none';
+          $('vocab-list-mode').style.display = 'block';
+          const q = ($('vocab-search').value || '').trim().toLowerCase();
+          const filtered = list.filter(v => !q || v.word.toLowerCase().includes(q) || v.vi.toLowerCase().includes(q));
+          $('vocab-table-body').innerHTML = filtered.map(v => {
+            const status = v.interval >= 3 ? '<span class="pill pill-success">Đã thuộc</span>' : (v.due || 0) <= Date.now() ? '<span class="pill pill-accent">Cần ôn</span>' : '<span class="pill pill-secondary">Đã hẹn</span>';
+            return `<tr>
+              <td><strong>${esc(v.word)}</strong></td>
+              <td class="mono" style="font-size:12px;color:var(--text-muted);">${esc(v.ipa || '')}</td>
+              <td>${esc(v.vi)}</td>
+              <td>${esc(DECK_LABELS[v.deck] || v.deck)}</td>
+              <td>${status}</td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" data-speak-word="${esc(v.word)}" type="button">Nghe</button>
+                  <button class="btn btn-sm btn-danger" data-del-word="${esc(v.id)}" type="button">Xoá</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">Không có từ vựng phù hợp.</td></tr>';
+
+          $('vocab-table-body').querySelectorAll('[data-speak-word]').forEach(b => {
+            b.addEventListener('click', () => speakText(b.dataset.speakWord, 0.95));
+          });
+          $('vocab-table-body').querySelectorAll('[data-del-word]').forEach(b => {
+            b.addEventListener('click', () => {
+              state.vocab = state.vocab.filter(x => x.id !== b.dataset.delWord);
+              persist();
+              renderVocab();
+              toast('Đã xoá thẻ từ vựng.');
+            });
+          });
+        }
+      }
+
+      $('vocab-deck-filters').querySelectorAll('.chip-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          vocabFilter = b.dataset.deck;
+          $('vocab-deck-filters').querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderVocab();
+        });
+      });
+      $('btn-toggle-vocab-list').addEventListener('click', () => {
+        vocabListMode = !vocabListMode;
+        $('btn-toggle-vocab-list').textContent = vocabListMode ? 'Xem dạng thẻ' : 'Xem dạng bảng';
+        renderVocab();
+      });
+      $('vocab-search').addEventListener('input', renderVocab);
+      $('flashcard').addEventListener('click', e => {
+        if (e.target.closest('button')) return;
+        $('flashcard').classList.toggle('flipped');
+      });
+      $('btn-fc-speak').addEventListener('click', () => { if (currentCard) speakText(currentCard.word, 1.0); });
+      $('btn-fc-slow').addEventListener('click', () => { if (currentCard) speakText(currentCard.word, 0.72); });
+
+      document.querySelectorAll('[data-srs]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!currentCard) return;
+          const days = parseInt(btn.dataset.srs, 10);
+          currentCard.reps = (currentCard.reps || 0) + 1;
+          currentCard.interval = days;
+          if (days === 0) {
+            currentCard.due = Date.now() + 10 * 1000;
+            // Move to end of array so next card surfaces
+            state.vocab = state.vocab.filter(v => v.id !== currentCard.id);
+            state.vocab.push(currentCard);
+          } else {
+            currentCard.due = Date.now() + days * 24 * 3600 * 1000;
+            addXP(2, null);
+          }
+          persist();
+          renderVocab();
+          renderHeaderAndDashboard();
+        });
+      });
+
+      $('btn-open-add-word').addEventListener('click', () => openModal('modal-add-word'));
+      $('form-add-word').addEventListener('submit', e => {
+        e.preventDefault();
+        state.vocab.unshift({
+          id: 'vw_' + Date.now(),
+          word: $('aw-word').value.trim(),
+          ipa: $('aw-ipa').value.trim(),
+          deck: $('aw-deck').value,
+          vi: $('aw-vi').value.trim(),
+          en: $('aw-en').value.trim(),
+          ex: $('aw-ex').value.trim(),
+          interval: 0,
+          due: 0,
+          reps: 0
+        });
+        persist();
+        e.target.reset();
+        closeModal('modal-add-word');
+        renderVocab();
+        renderHeaderAndDashboard();
+        toast('Đã thêm thẻ từ vựng mới!');
+      });
+
+      /* ================= WRITING STUDIO ================= */
+      let activePromptId = WRITING_PROMPTS[0].id;
+      $('writing-prompt-select').innerHTML = WRITING_PROMPTS.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('');
+
+      function renderWritingPrompt() {
+        const p = WRITING_PROMPTS.find(x => x.id === activePromptId) || WRITING_PROMPTS[0];
+        $('writing-prompt-detail').textContent = p.desc;
+        $('writing-editor').value = state.drafts[activePromptId] || '';
+        $('writing-model-box').style.display = 'none';
+        $('writing-model-box').innerHTML = `<strong>Đoạn văn mẫu tham khảo:</strong><div style="margin-top:6px;">${esc(p.model)}</div>`;
+        $('writing-feedback').style.display = 'none';
+        renderWritingMetrics();
+      }
+
+      function renderWritingMetrics() {
+        const txt = $('writing-editor').value.trim();
+        const words = txt ? txt.split(/\s+/).length : 0;
+        const sents = txt ? txt.split(/[.!?]+/).filter(s => s.trim().length > 0).length : 0;
+        const avg = sents ? (words / sents).toFixed(1) : '0';
+        const lowerWords = txt.toLowerCase().replace(/[^a-z\s'-]/g, ' ').split(/\s+/).filter(Boolean);
+        let transCount = 0;
+        TRANSITION_BANK.forEach(t => {
+          const clean = t.replace(',', '');
+          if (lowerWords.includes(clean)) transCount++;
+        });
+        $('w-words').textContent = words;
+        $('w-sents').textContent = sents;
+        $('w-avg').textContent = avg;
+        $('w-trans').textContent = transCount;
+      }
+
+      $('writing-prompt-select').addEventListener('change', e => {
+        activePromptId = e.target.value;
+        renderWritingPrompt();
+      });
+      $('writing-editor').addEventListener('input', () => {
+        renderWritingMetrics();
+        $('w-save-status').textContent = 'Có thay đổi chưa lưu';
+      });
+      $('btn-save-draft').addEventListener('click', () => {
+        state.drafts[activePromptId] = $('writing-editor').value;
+        persist();
+        $('w-save-status').textContent = `Đã lưu lúc ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
+        toast('Đã lưu bản nháp vào trình duyệt.');
+      });
+      $('btn-clear-draft').addEventListener('click', () => {
+        $('writing-editor').value = '';
+        state.drafts[activePromptId] = '';
+        persist();
+        renderWritingMetrics();
+        $('w-save-status').textContent = 'Đã xoá bản nháp';
+      });
+      $('btn-toggle-model').addEventListener('click', () => {
+        const box = $('writing-model-box');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      });
+      $('btn-copy-draft').addEventListener('click', () => {
+        const val = $('writing-editor').value;
+        if (!val) return toast('Chưa có nội dung để sao chép.');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(() => toast('Đã sao chép đoạn văn!'), fallbackCopy);
+        } else fallbackCopy();
+        function fallbackCopy() {
+          $('writing-editor').select();
+          try { document.execCommand('copy'); toast('Đã sao chép đoạn văn!'); } catch (e) { toast('Không thể sao chép tự động.'); }
+        }
+      });
+
+      $('btn-check-writing').addEventListener('click', () => {
+        const txt = $('writing-editor').value.trim();
+        if (!txt) return toast('Hãy viết ít nhất 1–2 câu trước khi phân tích.');
+        const words = txt.split(/\s+/);
+        const sents = txt.split(/[.!?]+/).filter(s => s.trim().length > 0);
+        const avg = sents.length ? words.length / sents.length : 0;
+        const stop = new Set(['the','a','an','and','or','but','in','on','at','to','of','for','with','is','was','were','are','be','to','that','it','i','my','he','she','they','we','as','by','from']);
+        const freq = {};
+        txt.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).forEach(w => {
+          if (w.length >= 4 && !stop.has(w)) freq[w] = (freq[w] || 0) + 1;
+        });
+        const repeats = Object.entries(freq).filter(([, c]) => c >= 3).map(([w, c]) => `${w} (${c} lần)`);
+        const transUsed = parseInt($('w-trans').textContent, 10);
+
+        const tips = [];
+        if (words.length < 70) tips.push('Độ dài còn hơi ngắn. Thử mở rộng thêm 1 ví dụ cụ thể hoặc chi tiết giác quan.');
+        else tips.push(`Độ dài tốt (${words.length} từ).`);
+        if (avg > 24) tips.push('Trung bình mỗi câu hơi dài (>24 từ). Nên tách bớt câu dài để văn rõ ràng hơn.');
+        else if (avg < 9 && sents.length >= 3) tips.push('Câu hơi ngắn và rời rạc. Thử nối câu bằng although, while, because.');
+        else tips.push(`Độ dài câu trung bình hợp lý (${avg.toFixed(1)} từ/câu).`);
+        if (transUsed < 2) tips.push('Nên bổ sung thêm từ nối (However, Meanwhile, For instance...).');
+        if (repeats.length) tips.push(`Từ lặp nhiều: ${repeats.join(', ')}. Cân nhắc thay bằng từ đồng nghĩa.`);
+
+        state.drafts[activePromptId] = $('writing-editor').value;
+        addXP(5, 'Phân tích bài viết Tả & Kể');
+        $('writing-feedback').style.display = 'block';
+        $('writing-feedback').innerHTML = `<strong>Nhận xét tự động (+5 XP):</strong><ul style="margin:6px 0 0;padding-left:18px;">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+      });
+
+      function insertPhrase(text) {
+        const ta = $('writing-editor');
+        const start = ta.selectionStart || ta.value.length;
+        const end = ta.selectionEnd || ta.value.length;
+        const prefix = start > 0 && !/\s/.test(ta.value[start - 1]) ? ' ' : '';
+        ta.value = ta.value.slice(0, start) + prefix + text + ' ' + ta.value.slice(end);
+        ta.focus();
+        renderWritingMetrics();
+      }
+      $('phrase-transitions').innerHTML = PHRASE_TRANSITIONS.map(p => `<button type="button" class="phrase-chip">${esc(p)}</button>`).join('');
+      $('phrase-sensory').innerHTML = PHRASE_SENSORY.map(p => `<button type="button" class="phrase-chip">${esc(p)}</button>`).join('');
+      document.querySelectorAll('.phrase-chip').forEach(c => c.addEventListener('click', () => insertPhrase(c.textContent)));
+
+      $('writing-checklist').innerHTML = WRITING_CHECKLIST.map((item, i) => `
+        <label class="checklist-item">
+          <input type="checkbox" data-chk="${i}" ${state.checklist[i] ? 'checked' : ''} />
+          <span>${esc(item)}</span>
+        </label>
+      `).join('');
+      $('writing-checklist').querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('change', () => { state.checklist[inp.dataset.chk] = inp.checked; persist(); });
+      });
+
+      renderWritingPrompt();
+
+      /* ================= LISTENING & SHADOWING ================= */
+      let dictIdx = 0;
+      let hideShadowVi = false;
+
+      document.querySelectorAll('#listen-tabs .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.ltab;
+          document.querySelectorAll('#listen-tabs .chip-btn').forEach(x => x.classList.toggle('active', x === btn));
+          $('ltab-dictation').style.display = tab === 'dictation' ? 'block' : 'none';
+          $('ltab-shadowing').style.display = tab === 'shadowing' ? 'block' : 'none';
+        });
+      });
+
+      function renderDictation() {
+        const item = DICTATION_ITEMS[dictIdx];
+        $('dict-badge').textContent = `Bài ${dictIdx + 1} / ${DICTATION_ITEMS.length}`;
+        $('dict-level').textContent = item.level;
+        $('dict-hint').textContent = item.hint;
+        $('dict-input').value = '';
+        $('dict-result').style.display = 'none';
+      }
+      function normWords(s) {
+        return s.toLowerCase().replace(/[^a-z0-9'\s]/g, '').trim().split(/\s+/).filter(Boolean);
+      }
+
+      $('btn-dict-prev').addEventListener('click', () => { dictIdx = (dictIdx - 1 + DICTATION_ITEMS.length) % DICTATION_ITEMS.length; renderDictation(); });
+      $('btn-dict-next').addEventListener('click', () => { dictIdx = (dictIdx + 1) % DICTATION_ITEMS.length; renderDictation(); });
+      $('btn-dict-play').addEventListener('click', () => speakText(DICTATION_ITEMS[dictIdx].text, parseFloat($('tts-rate').value)));
+      $('btn-dict-slow').addEventListener('click', () => speakText(DICTATION_ITEMS[dictIdx].text, 0.7));
+      $('btn-dict-clear').addEventListener('click', () => { $('dict-input').value = ''; $('dict-result').style.display = 'none'; });
+      $('btn-dict-reveal').addEventListener('click', () => {
+        $('dict-result').style.display = 'block';
+        $('dict-result').innerHTML = `<div class="explanation-box"><strong>Câu gốc:</strong> ${esc(DICTATION_ITEMS[dictIdx].text)}</div>`;
+      });
+      $('btn-dict-check').addEventListener('click', () => {
+        const target = DICTATION_ITEMS[dictIdx].text;
+        const tWords = normWords(target);
+        const uWords = normWords($('dict-input').value);
+        if (!uWords.length) return toast('Hãy gõ câu bạn nghe được trước khi kiểm tra.');
+
+        let matched = 0;
+        const uRemaining = uWords.slice();
+        const html = target.split(/\s+/).map(orig => {
+          const clean = orig.toLowerCase().replace(/[^a-z0-9']/g, '');
+          const pos = uRemaining.indexOf(clean);
+          if (pos !== -1) {
+            matched++;
+            uRemaining.splice(pos, 1);
+            return `<span class="tok-ok">${esc(orig)}</span>`;
+          }
+          return `<span class="tok-miss">${esc(orig)}</span>`;
+        }).join(' ');
+        const extraHtml = uRemaining.map(w => `<span class="tok-extra">+${esc(w)}</span>`).join(' ');
+        const acc = Math.round((matched / tWords.length) * 100);
+
+        state.stats.dictation.total += 1;
+        if (acc >= 80) state.stats.dictation.ok += 1;
+        addXP(acc >= 80 ? 5 : 2, `Chép chính tả (${acc}%)`);
+
+        $('dict-result').style.display = 'block';
+        $('dict-result').innerHTML = `
+          <div style="margin-bottom:8px;font-size:14px;">Độ chính xác: <strong>${acc}%</strong> (${matched}/${tWords.length} từ khớp)</div>
+          <div class="diff-output">${html} ${extraHtml}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+            <span class="tok-ok">Đúng</span> <span class="tok-miss">Còn thiếu / Sai</span> <span class="tok-extra">Từ thừa</span>
+          </div>
+        `;
+      });
+      renderDictation();
+
+      // Shadowing
+      $('shadow-select').innerHTML = SHADOWING_PACKS.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('');
+      function renderShadowing() {
+        const pack = SHADOWING_PACKS.find(p => p.id === $('shadow-select').value) || SHADOWING_PACKS[0];
+        $('shadow-title').textContent = pack.title;
+        $('shadow-lines').innerHTML = pack.lines.map((l, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#FBFCFA;">
+            <div>
+              <div style="font-weight:600;font-size:15px;">${esc(l.en)}</div>
+              <div style="font-size:13.5px;color:var(--text-muted);margin-top:4px;display:${hideShadowVi ? 'none' : 'block'};">${esc(l.vi)}</div>
+            </div>
+            <button class="btn btn-sm" data-sline="${i}" type="button">▶</button>
+          </div>
+        `).join('');
+        $('shadow-lines').querySelectorAll('[data-sline]').forEach(b => {
+          b.addEventListener('click', () => speakText(pack.lines[parseInt(b.dataset.sline, 10)].en, parseFloat($('tts-rate').value)));
+        });
+      }
+      $('shadow-select').addEventListener('change', renderShadowing);
+      $('btn-shadow-hide').addEventListener('click', () => { hideShadowVi = !hideShadowVi; renderShadowing(); });
+      $('btn-shadow-all').addEventListener('click', () => {
+        const pack = SHADOWING_PACKS.find(p => p.id === $('shadow-select').value) || SHADOWING_PACKS[0];
+        speakText(pack.lines.map(l => l.en).join(' '), parseFloat($('tts-rate').value));
+      });
+      $('btn-shadow-mic').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          $('shadow-mic-status').textContent = 'Trình duyệt này chưa hỗ trợ nhận diện giọng nói trực tiếp.';
+          return;
+        }
+        try {
+          const rec = new SR();
+          rec.lang = 'en-US';
+          rec.interimResults = false;
+          $('shadow-mic-status').textContent = 'Đang nghe bạn đọc...';
+          rec.onresult = ev => {
+            const spoken = ev.results[0][0].transcript;
+            $('shadow-mic-status').textContent = `Bạn vừa nói: "${spoken}"`;
+            addXP(3, null);
+          };
+          rec.onerror = () => { $('shadow-mic-status').textContent = 'Không nghe rõ hoặc chưa cấp quyền micro.'; };
+          rec.start();
+        } catch (e) {
+          $('shadow-mic-status').textContent = 'Không thể khởi động micro trên môi trường này.';
+        }
+      });
+      renderShadowing();
+
+      /* ================= REFERENCE ================= */
+      let refTab = 'tenses';
+      function renderRef() {
+        const q = ($('ref-search').value || '').trim().toLowerCase();
+        const headers = {
+          tenses: ['Thì (Tense)', 'Công thức', 'Dấu hiệu nhận biết', 'Ví dụ'],
+          pos: ['Từ loại', 'Chức năng', 'Hậu tố thường gặp', 'Ví dụ'],
+          contractions: ['Cặp dễ nhầm', 'Dạng 1', 'Dạng 2', 'Ví dụ'],
+          irregular: ['V1 (Nguyên mẫu)', 'V2 (Quá khứ)', 'V3 (Quá khứ phân từ)', 'Nghĩa'],
+          structures: ['Tên cấu trúc', 'Công thức', 'Mục đích sử dụng', 'Ví dụ']
+        }[refTab];
+        const rows = REF_DATA[refTab].filter(r => !q || r.some(cell => cell.toLowerCase().includes(q)));
+        $('ref-content').innerHTML = `<table>
+          <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' style="font-weight:600;color:var(--primary);"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${headers.length}" style="text-align:center;color:var(--text-muted);">Không tìm thấy mục phù hợp.</td></tr>`}</tbody>
+        </table>`;
+      }
+      document.querySelectorAll('#ref-tabs .chip-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          refTab = b.dataset.rtab;
+          document.querySelectorAll('#ref-tabs .chip-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderRef();
+        });
+      });
+      $('ref-search').addEventListener('input', renderRef);
+      renderRef();
+
+      /* ================= SETTINGS & BACKUP ================= */
+      $('btn-open-settings').addEventListener('click', () => {
+        $('set-daily-goal').value = state.dailyGoal || 50;
+        openModal('modal-settings');
+      });
+      $('btn-save-settings').addEventListener('click', () => {
+        const g = parseInt($('set-daily-goal').value, 10);
+        if (g >= 10 && g <= 500) state.dailyGoal = g;
+        persist();
+        renderHeaderAndDashboard();
+        closeModal('modal-settings');
+        toast('Đã lưu cài đặt!');
+      });
+      $('btn-export-data').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `engstudio_backup_${todayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Đã tải xuống bản sao lưu JSON.');
+      });
+      $('input-import-data').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && typeof parsed === 'object' && Array.isArray(parsed.vocab)) {
+              state = Object.assign({}, defaultState, parsed);
+              persist();
+              renderHeaderAndDashboard();
+              renderVocab();
+              renderWritingPrompt();
+              updatePoolInfo();
+              closeModal('modal-settings');
+              toast('Đã khôi phục dữ liệu từ file JSON!');
+            } else toast('File JSON không đúng định dạng EngStudio.');
+          } catch (err) { toast('Không thể đọc file JSON.'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      $('btn-reset-all').addEventListener('click', () => {
+        state = Object.assign({}, defaultState, { vocab: SEED_VOCAB.map(v => ({ ...v })), xpByDay: {}, history: [], customQuestions: [], drafts: {}, checklist: {}, stats: { grammar:{ok:0,total:0}, vocab:{ok:0,total:0}, structure:{ok:0,total:0}, reading:{ok:0,total:0}, dictation:{ok:0,total:0} } });
+        persist();
+        renderHeaderAndDashboard();
+        renderVocab();
+        renderWritingPrompt();
+        updatePoolInfo();
+        closeModal('modal-settings');
+        toast('Đã đặt lại toàn bộ dữ liệu về mặc định.');
+      });
+
+      /* ================= INITIALIZE ================= */
+      renderHeaderAndDashboard();
+      renderVocab();
+    })();
+  </script>
+</body>
+</html>
