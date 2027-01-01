@@ -110,4 +110,4 @@ Mở mục **Cài đặt** ở cuối thanh điều hướng bên trái để c�
 
 ## Giấy phép
 
-Phát hành theo giấy phép `[Tên giấy phép, ví dụ: MIT]` — xem file `LICENSE` để biết thêm chi tiết.
+Phát hành theo giấy phép [MIT](LICENSE).
