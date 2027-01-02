@@ -2,6 +2,7 @@
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   darkMode: ['selector', '[data-theme="dark"]'],
+  corePlugins: { preflight: false },
   theme: {
     extend: {
       colors: {
